@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thedal-intelligence"
+version = "0.1.0"
+description = "Defensive cyber-intelligence backend for authorised complaint processing"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.34,<1",
+  "sqlalchemy>=2.0,<3",
+  "pydantic-settings>=2.7,<3",
+  "python-multipart>=0.0.20,<1",
+  "openpyxl>=3.1,<4",
+  "dnspython>=2.6,<3",
+  "requests>=2.31,<3",
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.28,<1", "pytest>=8.3,<9"]
+
+[tool.setuptools.packages.find]
+include = ["app*", "intelligence*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
