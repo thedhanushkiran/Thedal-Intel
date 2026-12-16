@@ -1,0 +1,8 @@
+{
+  "name": "Agentic AI Cyber Intelligence — TN Cyber Crime Wing",
+  "description": "Automated NCRP complaint triage, domain correlation, payment risk telemetry, and forensic investigation workbench for Tamil Nadu Cyber Crime Wing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

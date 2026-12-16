@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCRP Complaints &amp; Triage Queue — Agentic AI Cyber Intelligence | TN Cyber Crime Wing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="34d0c8f4fd4d6521===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy-surface': '#0F172A',
+        'on-navy-surface': '#F1F5F9',
+        'navy-surface-elevated': '#1E293B',
+        'on-navy-surface-elevated': '#E2E8F0',
+        'navy-border': '#334155',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+        'light-primary': '#1F108E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3730A3',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#E2DFFF',
+        'light-on-primary-tint': '#1F108E',
+        'light-secondary': '#5B5A86',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CDCAFD',
+        'light-on-secondary-container': '#18163F',
+        'light-tertiary': '#511C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#752C00',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#131B2E',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#EAEDFF',
+        'light-surface-container-high': '#E2E7FF',
+        'light-surface-container-highest': '#DAE2FD',
+        'light-on-surface': '#131B2E',
+        'light-surface-variant': '#E4E0F1',
+        'light-on-surface-variant': '#464553',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#283044',
+        'light-inverse-on-surface': '#EEF0FF',
+        'light-inverse-primary': '#C3C0FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#C3C0FF',
+        'dark-on-primary': '#231691',
+        'dark-primary-container': '#3730A3',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-primary-tint': '#2D2C55',
+        'dark-on-primary-tint': '#E2DFFF',
+        'dark-secondary': '#C4C1F5',
+        'dark-on-secondary': '#2D2C55',
+        'dark-secondary-container': '#43426D',
+        'dark-on-secondary-container': '#E2DFFF',
+        'dark-tertiary': '#FFB694',
+        'dark-on-tertiary': '#571F00',
+        'dark-tertiary-container': '#752C00',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1326',
+        'dark-on-background': '#DAE2FD',
+        'dark-surface': '#0B1326',
+        'dark-surface-dim': '#0B1326',
+        'dark-surface-bright': '#31394D',
+        'dark-surface-container-lowest': '#060E20',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#171F33',
+        'dark-surface-container-high': '#222A3D',
+        'dark-surface-container-highest': '#2D3449',
+        'dark-on-surface': '#DAE2FD',
+        'dark-surface-variant': '#464553',
+        'dark-on-surface-variant': '#C8C4D5',
+        'dark-outline': '#918F9E',
+        'dark-outline-variant': '#464553',
+        'dark-inverse-surface': '#DAE2FD',
+        'dark-inverse-on-surface': '#283044',
+        'dark-inverse-primary': '#544FC0',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Schibsted Grotesk"', 'sans-serif'],
+        'title': ['"Schibsted Grotesk"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Collapsible Dark Navy Sidebar (Identical Shell) -->
+    <aside id="app-sidebar" class="w-64 shrink-0 min-h-screen bg-navy-surface text-on-navy-surface border-r border-navy-border flex flex-col transition-all duration-surface-enter">
+      <!-- Brand Header -->
+      <div class="h-14 px-gutter-md border-b border-navy-border flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-8 h-8 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+          </div>
+          <div class="sidebar-label min-w-0">
+            <p class="font-headline text-title-md text-on-navy-surface leading-tight truncate">Agentic AI</p>
+            <p class="font-label text-label-sm text-on-navy-surface-elevated opacity-75 truncate">TN Cyber Crime Wing</p>
+          </div>
+        </div>
+        <button id="sidebar-toggle" type="button" aria-label="Toggle navigation sidebar" class="p-1.5 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_open</span>
+        </button>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main navigation" class="flex-1 overflow-y-auto py-gutter-md px-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+          <span class="sidebar-label truncate">Overview</span>
+        </a>
+        <a href="#ncrp-complaints" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">assignment</span>
+          <span class="sidebar-label truncate">NCRP Complaints</span>
+        </a>
+        <a href="#indicator-explorer" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">manage_search</span>
+          <span class="sidebar-label truncate">Indicator Explorer</span>
+        </a>
+        <a href="#domain-intelligence" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dns</span>
+          <span class="sidebar-label truncate">Domain Intelligence</span>
+        </a>
+        <a href="#website-analysis" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">web</span>
+          <span class="sidebar-label truncate">Website Analysis</span>
+        </a>
+        <a href="#payment-intelligence" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">account_balance_wallet</span>
+          <span class="sidebar-label truncate">Payment Intelligence</span>
+        </a>
+        <a href="#risk-assessment" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">assessment</span>
+          <span class="sidebar-label truncate">Risk Assessment</span>
+        </a>
+        <a href="#infrastructure-correlation" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">hub</span>
+          <span class="sidebar-label truncate">Infrastructure Correlation</span>
+        </a>
+        <a href="#evidence-vault" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">folder_managed</span>
+          <span class="sidebar-label truncate">Evidence Vault</span>
+        </a>
+        <a href="#human-verification" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">fact_check</span>
+            <span class="sidebar-label truncate">Human Verification</span>
+          </span>
+          <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-warning text-on-warning font-label text-label-sm tabular-nums">18</span>
+        </a>
+        <a href="#monitoring-alerts" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">notifications_active</span>
+            <span class="sidebar-label truncate">Monitoring &amp; Alerts</span>
+          </span>
+          <span class="sidebar-label inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">6</span>
+        </a>
+        <a href="#reports-notices" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">description</span>
+          <span class="sidebar-label truncate">Reports &amp; Notices</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span>
+          <span class="sidebar-label truncate">Settings</span>
+        </a>
+      </nav>
+
+      <!-- Analyst Identity Footer -->
+      <div class="p-gutter-md border-t border-navy-border flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-navy-surface-elevated border border-navy-border flex items-center justify-center shrink-0 font-label text-label-sm text-on-navy-surface">
+          KT
+        </div>
+        <div class="sidebar-label min-w-0">
+          <p class="font-label text-label-lg text-on-navy-surface truncate">Insp. K. Thirunavukkarasu</p>
+          <p class="font-mono text-mono-sm text-on-navy-surface-elevated opacity-75 truncate">TNCCW-CHN-042</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Navigation Bar (Identical Shell) -->
+      <header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex-1 max-w-md relative flex items-center">
+          <span class="material-symbols-outlined text-[18px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search complaints, domains, IPs, hashes, or UPI IDs" placeholder="Search NCRP ID, domain, IP, SHA-256, or UPI ID..." class="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-gutter-md py-1.5 font-body text-body-sm text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <select aria-label="Filter by jurisdiction" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option>All Tamil Nadu Units</option>
+            <option>Chennai Cyber Cell</option>
+            <option>Coimbatore City</option>
+            <option>Madurai Range</option>
+          </select>
+          <select aria-label="Filter by timeframe" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <option>Last 24 Hours</option>
+            <option>Last 7 Days</option>
+            <option>Last 30 Days</option>
+          </select>
+
+          <div class="hidden xl:flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+            <span>NCRP Sync: Active</span>
+          </div>
+
+          <button type="button" aria-label="View system notifications (6 unread)" class="relative p-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-light-error text-light-on-error font-label text-label-sm tabular-nums">6</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">NCRP Complaints &amp; Triage Queue</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Ingested NCRP complaints enriched with automated domain, payment, and blacklist correlation.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-lg">Import NCRP Batch</span>
+            </button>
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-lg">Assign Selected (1)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Queue Summary Strip (4 Cards) -->
+        <section aria-label="Queue summary metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Active Complaint Queue</h2>
+              <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">inbox</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">1,428</p>
+              <p class="font-body text-body-sm text-success tabular-nums" data-design-text-token="body-sm">+312 ingested today</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Critical &amp; High Risk</h2>
+              <span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">gpp_maybe</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-error tabular-nums" data-design-text-token="headline-lg">142</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Weighted score ≥ 75</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Awaiting Analyst Triage</h2>
+              <span class="material-symbols-outlined text-[18px] text-warning shrink-0" aria-hidden="true">pending_actions</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-warning tabular-nums" data-design-text-token="headline-lg">18</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Median wait: 22 mins</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h2 class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sec 91 Notices Pending</h2>
+              <span class="material-symbols-outlined text-[18px] text-info shrink-0" aria-hidden="true">gavel</span>
+            </header>
+            <div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">39</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Verified &amp; ready for issue</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Investigation Filter Bar & Queue Tabs -->
+        <section aria-label="Queue filters" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Complaint queue views">
+            <button type="button" role="tab" aria-selected="true" class="px-gutter-sm py-1.5 rounded bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">All Complaints (1,428)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-gutter-sm py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm">Unassigned (24)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-gutter-sm py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm">Awaiting Verification (18)</button>
+            <button type="button" role="tab" aria-selected="false" class="px-gutter-sm py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm">High-Risk (142)</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <select aria-label="Filter by fraud category" class="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option>All Fraud Categories</option>
+              <option>Utility KYC Phishing</option>
+              <option>Fake Investment Portal</option>
+              <option>Recruitment Fee Scam</option>
+              <option>Predatory Loan APK</option>
+            </select>
+            <select aria-label="Filter by risk band" class="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option>All Risk Bands</option>
+              <option>Critical (80–100)</option>
+              <option>High (60–79)</option>
+              <option>Medium (40–59)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Main Workspace Split: Selectable Complaints Table (8 cols) + Quick-Triage Panel (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Selectable NCRP Complaints Table -->
+          <section class="xl:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden flex flex-col">
+            <!-- COMPONENT: table-selectable -->
+            <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="w-10 px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Select all visible complaints" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Complaint &amp; Unit</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Primary Indicator</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Amount</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Risk</th>
+                    <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Status</th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Dossier</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr aria-selected="true" class="bg-light-surface-container hover:bg-light-surface-container-high transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm">
+                      <input type="checkbox" checked aria-label="Select NCRP-2026-TN-084912" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-on-surface font-medium tabular-nums">NCRP-2026-TN-084912</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Chennai · 01:42 IST</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-primary">tn-seva-kyc-update.in</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Utility KYC Phishing</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">₹14,999</td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-error tabular-nums">92%</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Awaiting Verification</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right">
+                      <a href="#investigate-084912" class="font-label text-label-sm text-light-primary hover:underline">Open</a>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Select NCRP-2026-TN-084895" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-on-surface font-medium tabular-nums">NCRP-2026-TN-084895</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Coimbatore · 00:55 IST</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-primary">nse-quant-alpha.vip</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Fake Investment Portal</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">₹4,80,000</td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-error tabular-nums">89%</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">Blacklist Confirmed</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right">
+                      <a href="#investigate-084895" class="font-label text-label-sm text-light-primary hover:underline">Open</a>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Select NCRP-2026-TN-084871" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-on-surface font-medium tabular-nums">NCRP-2026-TN-084871</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Madurai · 02 Dec, 23:18</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-primary">chennai-metro-jobs.org</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Recruitment Fee Scam</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">₹32,500</td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-warning tabular-nums">81%</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Awaiting Verification</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right">
+                      <a href="#investigate-084871" class="font-label text-label-sm text-light-primary hover:underline">Open</a>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Select NCRP-2026-TN-084830" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-on-surface font-medium tabular-nums">NCRP-2026-TN-084830</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Salem · 02 Dec, 21:40</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-primary">kaveri-instant-loan.co.in</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Predatory Loan APK</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">₹18,000</td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-warning tabular-nums">78%</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-info-container text-on-info-container font-label text-label-sm">Further Examination</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right">
+                      <a href="#investigate-084830" class="font-label text-label-sm text-light-primary hover:underline">Open</a>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Select NCRP-2026-TN-084798" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-on-surface font-medium tabular-nums">NCRP-2026-TN-084798</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Tiruchirappalli · 02 Dec, 19:04</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-primary">pay-verify-8821.top</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">UPI Collect Mule Gateway</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">₹65,200</td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-error tabular-nums">94%</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm">Notice Issued</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right">
+                      <a href="#investigate-084798" class="font-label text-label-sm text-light-primary hover:underline">Open</a>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm">
+                      <input type="checkbox" aria-label="Select NCRP-2026-TN-084754" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-on-surface font-medium tabular-nums">NCRP-2026-TN-084754</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Erode · 02 Dec, 16:30</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <p class="font-mono text-mono-sm text-light-primary">sri-murugan-traders.in</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Merchant Impersonation</p>
+                    </td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">₹9,400</td>
+                    <td class="px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface tabular-nums">34%</td>
+                    <td class="px-gutter-sm py-gutter-sm">
+                      <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Verified Benign</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm text-right">
+                      <a href="#investigate-084754" class="font-label text-label-sm text-light-primary hover:underline">Open</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Showing 6 of 1,428 active complaints</span>
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" disabled class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-outline font-label text-label-sm cursor-not-allowed">Previous</button>
+                <button type="button" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm hover:bg-light-surface">Next</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Contextual Quick-Triage Panel (4 cols) -->
+          <aside class="xl:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+            <header class="border-b border-light-outline-variant pb-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-label text-label-sm text-light-on-surface-variant">Selected Complaint Preview</p>
+                <h2 class="font-title text-title-md text-light-on-surface font-mono tabular-nums mt-0.5">NCRP-2026-TN-084912</h2>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0">92% Risk</span>
+            </header>
+
+            <dl class="grid grid-cols-[110px_1fr] gap-y-2 gap-x-gutter-sm text-body-sm">
+              <dt class="text-light-on-surface-variant">District Unit</dt>
+              <dd class="font-body text-light-on-surface font-bold">Chennai (T. Nagar)</dd>
+              <dt class="text-light-on-surface-variant">Disputed Loss</dt>
+              <dd class="font-label text-light-on-surface tabular-nums">₹14,999 (UPI Collect)</dd>
+              <dt class="text-light-on-surface-variant">Classification</dt>
+              <dd class="font-body text-light-on-surface">Utility KYC Phishing (96% AI)</dd>
+              <dt class="text-light-on-surface-variant">Blacklist Hits</dt>
+              <dd class="font-label text-light-error">I4C, CERT-In, RBI Mule VPA</dd>
+            </dl>
+
+            <div class="border-t border-light-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface-variant">Extracted Indicators</p>
+              <div class="p-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-primary break-all">
+                tn-seva-kyc-update.in
+              </div>
+              <div class="p-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface break-all">
+                tnbilldesk.pay@okaxis
+              </div>
+              <div class="p-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface tabular-nums">
+                185.220.101.44 (ASN 13335)
+              </div>
+            </div>
+
+            <div class="border-t border-light-outline-variant pt-gutter-sm flex flex-col gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface">Assigned Analyst</span>
+                <select class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option>Insp. K. Thirunavukkarasu (TNCCW-CHN-042)</option>
+                  <option>Insp. R. Karthikeyan (TNCCW-CBE-019)</option>
+                  <option>SI M. Priyadharshini (TNCCW-MDU-011)</option>
+                </select>
+              </label>
+
+              <a href="#investigate-084912" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                <span>Open Full Investigation Dossier</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('sidebar-toggle');
+      var sidebar = document.getElementById('app-sidebar');
+      if (!toggle || !sidebar) return;
+      toggle.addEventListener('click', function () {
+        var collapsed = sidebar.classList.toggle('w-16');
+        sidebar.classList.toggle('w-64', !collapsed);
+        var labels = sidebar.querySelectorAll('.sidebar-label');
+        for (var i = 0; i < labels.length; i++) {
+          labels[i].classList.toggle('hidden', collapsed);
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
