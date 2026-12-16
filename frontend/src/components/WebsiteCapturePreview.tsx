@@ -26,6 +26,16 @@ export const WebsiteCapturePreview: React.FC<WebsiteCapturePreviewProps> = ({ co
     );
   }
 
+  if (complaint.backendRecord) {
+    return (
+      <div className="w-full h-56 bg-light-surface-container-low flex items-center justify-center p-4 text-center">
+        <p className="font-body text-body-sm text-light-on-surface-variant">
+          No website capture is available for this complaint.
+        </p>
+      </div>
+    );
+  }
+
   // Seamless forensic DOM reconstruction fallback (zero broken images)
   return (
     <div className="w-full h-56 bg-light-surface-container-low flex flex-col justify-between p-3 select-none">

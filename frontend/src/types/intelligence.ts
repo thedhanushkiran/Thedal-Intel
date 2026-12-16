@@ -32,9 +32,10 @@ export type JurisdictionUnit =
   | 'Madurai Range'
   | 'Salem Range'
   | 'Tiruchirappalli Unit'
-  | 'Erode Unit';
+  | 'Erode Unit'
+  | 'Unassigned';
 
-export type TimeframeOption = 'Last 24 Hours' | 'Last 7 Days' | 'Last 30 Days';
+export type TimeframeOption = 'Last 24 Hours' | 'Last 7 Days' | 'Last 30 Days' | 'All Time';
 
 export interface BlacklistHit {
   source: string;
@@ -119,6 +120,55 @@ export interface ComplaintInvestigation {
   aiExplanation: string;
   evidenceRefs: EvidenceArtifact[];
   auditLog: AuditEntry[];
+  backendRecord?: {
+    id: number;
+    referenceId: string | null;
+    sourceFilename: string;
+    sourceRowNumber: number;
+    crimeAdditionalInformation: string | null;
+    suspectDetails: string | null;
+    indicators: {
+      kind: string;
+      value: string;
+      normalizedValue: string;
+      sourceField: string;
+      sourceRowNumber: number;
+      context: string | null;
+      confidence: string;
+    }[];
+  };
+}
+
+export interface ApiComplaint {
+  id: number;
+  reference_id: string | null;
+  source_filename: string;
+  source_row_number: number;
+  crime_additional_information: string | null;
+  suspect_details: string | null;
+  created_at: string;
+}
+
+export interface ApiIndicator {
+  id: number;
+  complaint_id: number;
+  kind: string;
+  value: string;
+  normalized_value: string;
+  source_field: string;
+  source_row_number: number;
+  context: string | null;
+  extraction_method: string;
+  confidence: string;
+  created_at: string;
+}
+
+export interface UploadSummary {
+  filename: string;
+  imported_rows: number;
+  rejected_rows: number;
+  extracted_indicators: number;
+  complaints: ApiComplaint[];
 }
 
 export interface ActivityFeedItem {

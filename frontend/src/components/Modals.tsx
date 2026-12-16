@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ComplaintInvestigation,
   EvidenceArtifact,
-  JurisdictionUnit,
+  UploadSummary,
 } from '../types/intelligence';
 import { Icon } from './Icon';
 
@@ -249,35 +249,27 @@ export const EvidenceViewerModal: React.FC<EvidenceModalProps> = ({ artifact, on
 /* 4. Import NCRP Batch Modal */
 interface ImportBatchModalProps {
   onClose: () => void;
-  onImport: (payload: {
-    id: string;
-    domain: string;
-    vpa: string;
-    classification: string;
-    amountInr: number;
-    jurisdiction: Exclude<JurisdictionUnit, 'All Tamil Nadu Units'>;
-  }) => void;
+  onImport: (file: File) => Promise<UploadSummary>;
 }
 
 export const ImportBatchModal: React.FC<ImportBatchModalProps> = ({ onClose, onImport }) => {
-  const [id, setId] = useState('NCRP-2026-TN-084945');
-  const [domain, setDomain] = useState('aadhaar-epass-tn.top');
-  const [vpa, setVpa] = useState('tngov.kyc@ybl');
-  const [classification, setClassification] = useState('Utility KYC Phishing');
-  const [amount, setAmount] = useState('24500');
-  const [jurisdiction, setJurisdiction] =
-    useState<Exclude<JurisdictionUnit, 'All Tamil Nadu Units'>>('Chennai Cyber Cell');
+  const [file, setFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onImport({
-      id: id.trim() || 'NCRP-2026-TN-084945',
-      domain: domain.trim() || 'aadhaar-epass-tn.top',
-      vpa: vpa.trim() || 'tngov.kyc@ybl',
-      classification,
-      amountInr: Math.max(500, Number(amount) || 24500),
-      jurisdiction,
-    });
+    if (!file) return;
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    try {
+      await onImport(file);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to upload this file.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -304,106 +296,43 @@ export const ImportBatchModal: React.FC<ImportBatchModalProps> = ({ onClose, onI
           </button>
         </header>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+        <div className="flex flex-col gap-gutter-sm">
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              NCRP Reference ID
-            </span>
+            <span className="font-label text-label-sm text-light-on-surface-variant">Complaint batch (CSV, XLSX, or XLSM; max 10 MB)</span>
             <input
-              type="text"
-              value={id}
-              onChange={(e) => setId(e.target.value)}
-              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-1.5 font-mono text-mono-sm"
+              type="file"
+              accept=".csv,.xlsx,.xlsm"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-2 font-body text-body-sm"
               required
             />
           </label>
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              District Unit
-            </span>
-            <select
-              value={jurisdiction}
-              onChange={(e) =>
-                setJurisdiction(e.target.value as Exclude<JurisdictionUnit, 'All Tamil Nadu Units'>)
-              }
-              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-1.5 font-body text-body-sm"
-            >
-              <option value="Chennai Cyber Cell">Chennai Cyber Cell</option>
-              <option value="Coimbatore City">Coimbatore City</option>
-              <option value="Madurai Range">Madurai Range</option>
-              <option value="Salem Range">Salem Range</option>
-              <option value="Tiruchirappalli Unit">Tiruchirappalli Unit</option>
-              <option value="Erode Unit">Erode Unit</option>
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              Reported Domain
-            </span>
-            <input
-              type="text"
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-1.5 font-mono text-mono-sm"
-              required
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              Extracted VPA
-            </span>
-            <input
-              type="text"
-              value={vpa}
-              onChange={(e) => setVpa(e.target.value)}
-              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-1.5 font-mono text-mono-sm"
-              required
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              Classification
-            </span>
-            <select
-              value={classification}
-              onChange={(e) => setClassification(e.target.value)}
-              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-1.5 font-body text-body-sm"
-            >
-              <option>Utility KYC Phishing</option>
-              <option>Fake Investment Portal</option>
-              <option>Recruitment Fee Scam</option>
-              <option>Predatory Loan APK</option>
-              <option>UPI Collect Mule Gateway</option>
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              Disputed Amount (INR)
-            </span>
-            <input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="rounded border border-light-outline-variant bg-light-surface px-2.5 py-1.5 font-mono text-mono-sm"
-              required
-            />
-          </label>
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            Uploads are stored by the backend and indicators are extracted from supported complaint fields.
+          </p>
+          {errorMessage && (
+            <p role="alert" className="font-body text-body-sm text-light-error">
+              {errorMessage}
+            </p>
+          )}
         </div>
 
         <div className="flex justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
           <button
             type="button"
             onClick={onClose}
+            disabled={isSubmitting}
             className="px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-label text-label-lg"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"
+            disabled={!file || isSubmitting}
+            className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Icon name="upload_file" className="text-[18px]" />
-            <span>Run Automated Enrichment</span>
+            <span>{isSubmitting ? 'Uploading…' : 'Upload & Extract Indicators'}</span>
           </button>
         </div>
       </form>

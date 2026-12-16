@@ -65,7 +65,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                     Type
                   </th>
                   <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">
-                    Origin / ASN
+                    Source / Metadata
                   </th>
                   <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">
                     Linked Case
@@ -76,11 +76,21 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant">
-                {filtered.flatMap((c) => [
-                  { key: `${c.id}-dom`, val: c.primaryDomain, type: 'Domain', meta: c.whois.registrar, cid: c.id },
-                  { key: `${c.id}-vpa`, val: c.vpa, type: 'Payment VPA', meta: c.paymentMethods[0] || 'UPI', cid: c.id },
-                  { key: `${c.id}-ip`, val: c.resolvedIp, type: 'IPv4 Origin', meta: `${c.asn} (${c.originCountry})`, cid: c.id },
-                ]).map((row) => (
+                {filtered.flatMap((c) =>
+                  c.backendRecord
+                    ? c.backendRecord.indicators.map((indicator, index) => ({
+                        key: `${c.id}-${indicator.kind}-${indicator.normalizedValue}-${index}`,
+                        val: indicator.value,
+                        type: indicator.kind,
+                        meta: `${indicator.sourceField}, row ${indicator.sourceRowNumber}`,
+                        cid: c.id,
+                      }))
+                    : [
+                        { key: `${c.id}-dom`, val: c.primaryDomain, type: 'Domain', meta: c.whois.registrar, cid: c.id },
+                        { key: `${c.id}-vpa`, val: c.vpa, type: 'Payment VPA', meta: c.paymentMethods[0] || 'UPI', cid: c.id },
+                        { key: `${c.id}-ip`, val: c.resolvedIp, type: 'IPv4 Origin', meta: `${c.asn} (${c.originCountry})`, cid: c.id },
+                      ]
+                ).map((row) => (
                   <tr key={row.key} className="hover:bg-light-surface-container-low">
                     <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-primary">
                       {row.val}
@@ -138,7 +148,9 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant">
-                {filtered.map((c) => (
+                {filtered
+                  .filter((c) => !c.backendRecord || c.primaryDomain !== 'Not identified')
+                  .map((c) => (
                   <tr key={c.id} className="hover:bg-light-surface-container-low">
                     <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-primary">{c.primaryDomain}</td>
                     <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{c.whois.registrar}</td>
@@ -146,7 +158,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                       {c.whois.registeredOn} ({c.whois.ageLabel})
                     </td>
                     <td className="px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums">
-                      {c.whois.priorNcrpReports}
+                      {c.backendRecord ? 'Not assessed' : c.whois.priorNcrpReports}
                     </td>
                     <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
                       {c.dns.asnCountry}
@@ -194,13 +206,17 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                     {c.capturedPageTitle}
                   </h2>
                 </div>
-                <span className={`font-label text-label-lg tabular-nums ${riskScoreColorClass(c.websiteRisk)}`}>
-                  {c.websiteRisk}% Risk
+                <span className={`font-label text-label-lg tabular-nums ${c.backendRecord ? 'text-light-on-surface-variant' : riskScoreColorClass(c.websiteRisk)}`}>
+                  {c.backendRecord ? 'Not assessed' : `${c.websiteRisk}% Risk`}
                 </span>
               </div>
               <p className="font-mono text-mono-sm text-light-on-surface-variant">{c.httpStatus}</p>
               <ul className="flex flex-col gap-1 font-body text-body-sm text-light-on-surface">
-                {c.websiteRedFlags.slice(0, 2).map((f, i) => (
+                {c.backendRecord ? (
+                  <li className="font-body text-body-sm text-light-on-surface-variant">
+                    No website capture or website indicators are available.
+                  </li>
+                ) : c.websiteRedFlags.slice(0, 2).map((f, i) => (
                   <li key={i} className="flex items-start gap-1.5">
                     <Icon name="error" className="text-[16px] text-light-error mt-0.5 shrink-0" />
                     <span>{f.text}</span>
@@ -254,8 +270,8 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                     <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-primary">{c.vpa}</td>
                     <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{c.paymentMethods.join(', ')}</td>
                     <td className="px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums">{c.amountFormatted}</td>
-                    <td className={`px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums ${riskScoreColorClass(c.paymentRisk)}`}>
-                      {c.paymentRisk}%
+                    <td className={`px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums ${c.backendRecord ? 'text-light-on-surface-variant' : riskScoreColorClass(c.paymentRisk)}`}>
+                      {c.backendRecord ? 'Not assessed' : `${c.paymentRisk}%`}
                     </td>
                     <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-light-error">{c.blacklistHitsSummary}</td>
                     <td className="px-gutter-md py-gutter-sm text-right">
@@ -296,24 +312,24 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             >
               <div className="flex items-center justify-between border-b border-light-outline-variant pb-2">
                 <span className="font-mono text-mono-sm text-light-on-surface">{c.id}</span>
-                <span className={`font-headline text-headline-sm tabular-nums ${riskScoreColorClass(c.riskScore)}`}>
-                  {c.riskScore}/100
+                <span className={`font-headline text-headline-sm tabular-nums ${c.backendRecord ? 'text-light-on-surface-variant' : riskScoreColorClass(c.riskScore)}`}>
+                  {c.backendRecord ? 'Not assessed' : `${c.riskScore}/100`}
                 </span>
               </div>
               <p className="font-mono text-mono-sm text-light-primary truncate">{c.primaryDomain}</p>
               <div className="text-body-sm flex justify-between">
                 <span>Website Risk</span>
-                <span className="font-label tabular-nums">{c.websiteRisk}%</span>
+                <span className="font-label tabular-nums">{c.backendRecord ? 'Not assessed' : `${c.websiteRisk}%`}</span>
               </div>
               <div className="w-full h-1.5 rounded-full bg-light-surface-container-low overflow-hidden">
-                <div className="h-full bg-light-primary" style={{ width: `${c.websiteRisk}%` }} />
+                <div className="h-full bg-light-primary" style={{ width: `${c.backendRecord ? 0 : c.websiteRisk}%` }} />
               </div>
               <div className="text-body-sm flex justify-between">
                 <span>Payment Risk</span>
-                <span className="font-label tabular-nums">{c.paymentRisk}%</span>
+                <span className="font-label tabular-nums">{c.backendRecord ? 'Not assessed' : `${c.paymentRisk}%`}</span>
               </div>
               <div className="w-full h-1.5 rounded-full bg-light-surface-container-low overflow-hidden">
-                <div className="h-full bg-light-error" style={{ width: `${c.paymentRisk}%` }} />
+                <div className="h-full bg-light-error" style={{ width: `${c.backendRecord ? 0 : c.paymentRisk}%` }} />
               </div>
               <div className="pt-2 flex items-center justify-between">
                 <StatusBadge status={c.verificationStatus} />
@@ -334,7 +350,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
 
   if (section === 'infrastructure-correlation') {
     const ipGroups = new Map<string, ComplaintInvestigation[]>();
-    filtered.forEach((c) => {
+    filtered.filter((c) => !c.backendRecord && c.resolvedIp !== 'Not assessed').forEach((c) => {
       const list = ipGroups.get(c.resolvedIp) || [];
       list.push(c);
       ipGroups.set(c.resolvedIp, list);
@@ -462,7 +478,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Human Verification Queue ({pending.length})
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            High-confidence AI classifications awaiting supervising officer sign-off prior to Section 91 notice or takedown.
+            Complaints awaiting authorized human review. Backend-imported records have not been AI-classified or assessed for risk.
           </p>
         </div>
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
@@ -472,7 +488,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                 <tr>
                   <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Complaint</th>
                   <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Primary Domain</th>
-                  <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">AI Classification</th>
+                  <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Classification</th>
                   <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Risk / Confidence</th>
                   <th className="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Verify</th>
                 </tr>
@@ -491,7 +507,9 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                       <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-primary">{c.primaryDomain}</td>
                       <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{c.classification}</td>
                       <td className="px-gutter-md py-gutter-sm font-label text-label-lg text-light-error tabular-nums">
-                        {c.riskScore}% / {c.aiConfidence}%
+                        {c.backendRecord
+                          ? 'Not assessed'
+                          : `${c.riskScore}% / ${c.aiConfidence}%`}
                       </td>
                       <td className="px-gutter-md py-gutter-sm text-right">
                         <button
@@ -499,7 +517,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                           onClick={() => onInspectComplaint(c.id)}
                           className="px-3 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container"
                         >
-                          Review &amp; Sign Off
+                          {c.backendRecord ? 'Review Complaint' : 'Review & Sign Off'}
                         </button>
                       </td>
                     </tr>

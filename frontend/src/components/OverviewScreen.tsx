@@ -47,7 +47,14 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       if (timeframe === 'Last 24 Hours' && c.timeframeBucket !== 'Last 24 Hours') {
         return false;
       }
-      if (timeframe === 'Last 7 Days' && c.timeframeBucket === 'Last 30 Days') {
+      if (
+        timeframe === 'Last 7 Days' &&
+        c.timeframeBucket !== 'Last 24 Hours' &&
+        c.timeframeBucket !== 'Last 7 Days'
+      ) {
+        return false;
+      }
+      if (timeframe === 'Last 30 Days' && c.timeframeBucket === 'All Time') {
         return false;
       }
       if (!q) return true;
@@ -66,6 +73,23 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     () => complaints.filter((c) => c.verificationStatus === 'Awaiting Verification').length,
     [complaints]
   );
+  const isLiveData = complaints.some((complaint) => complaint.backendRecord);
+  const uniqueDomains = new Set(
+    scopedComplaints
+      .filter((complaint) => complaint.backendRecord && complaint.primaryDomain !== 'Not identified')
+      .map((complaint) => complaint.primaryDomain)
+  ).size;
+  const repeatedDomainCount = Array.from(
+    scopedComplaints.reduce((counts, complaint) => {
+      if (complaint.backendRecord && complaint.primaryDomain !== 'Not identified') {
+        counts.set(complaint.primaryDomain, (counts.get(complaint.primaryDomain) ?? 0) + 1);
+      }
+      return counts;
+    }, new Map<string, number>())
+  ).filter(([, count]) => count > 1).length;
+  const recentIngestionCount = complaints.filter(
+    (complaint) => complaint.timeframeBucket === 'Last 24 Hours'
+  ).length;
 
   // Display baseline operational metrics scaled realistically when global filters are default vs narrowed
   const isDefaultScope =
@@ -73,23 +97,35 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     timeframe === 'Last 24 Hours' &&
     !searchQuery.trim();
 
-  const totalProcessedDisplay = isDefaultScope
+  const totalProcessedDisplay = isLiveData
+    ? scopedComplaints.length.toLocaleString('en-IN')
+    : isDefaultScope
     ? (14892 + (complaints.length - 10)).toLocaleString('en-IN')
     : (scopedComplaints.length * 142).toLocaleString('en-IN');
 
-  const extractedIndicatorsDisplay = isDefaultScope
+  const extractedIndicatorsDisplay = isLiveData
+    ? scopedComplaints
+        .reduce((total, complaint) => total + (complaint.backendRecord?.indicators.length ?? 0), 0)
+        .toLocaleString('en-IN')
+    : isDefaultScope
     ? '48,210'
     : (scopedComplaints.length * 18).toLocaleString('en-IN');
 
-  const highRiskCount = isDefaultScope
+  const highRiskCount = isLiveData
+    ? 'Not assessed'
+    : isDefaultScope
     ? 142 + complaints.filter((c) => c.riskScore >= 75).length - 9
     : scopedComplaints.filter((c) => c.riskScore >= 75).length;
 
-  const awaitingHeaderBadge = isDefaultScope
+  const awaitingHeaderBadge = isLiveData
+    ? scopedComplaints.filter((c) => c.verificationStatus === 'Awaiting Verification').length
+    : isDefaultScope
     ? 18 + (awaitingCountLive - 4)
     : scopedComplaints.filter((c) => c.verificationStatus === 'Awaiting Verification').length;
 
-  const blacklistedTabCount = isDefaultScope
+  const blacklistedTabCount = isLiveData
+    ? 'Not checked'
+    : isDefaultScope
     ? 64
     : scopedComplaints.filter(
         (c) =>
@@ -142,7 +178,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
             Cyber Intelligence Overview
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Automated NCRP complaint triage, domain correlation, and payment risk telemetry across Tamil Nadu.
+            {isLiveData
+              ? 'Stored complaints and deterministic indicators from the backend API.'
+              : 'Automated NCRP complaint triage, domain correlation, and payment risk telemetry across Tamil Nadu.'}
           </p>
         </div>
         <div className="flex items-center gap-gutter-sm">
@@ -182,7 +220,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {totalProcessedDisplay}
             </p>
             <p className="font-body text-body-sm text-success tabular-nums">
-              +312 ingested in last 24h
+              {isLiveData ? `+${recentIngestionCount} ingested in last 24h` : '+312 ingested in last 24h'}
             </p>
           </div>
         </article>
@@ -199,7 +237,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {extractedIndicatorsDisplay}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              URLs, IPs, VPAs &amp; APK hashes
+              {isLiveData
+                ? 'Deterministically extracted from complaint rows'
+                : 'URLs, IPs, VPAs &amp; APK hashes'}
             </p>
           </div>
         </article>
@@ -216,7 +256,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {highRiskCount}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              Weighted risk score ≥ 75
+              {isLiveData ? 'Risk assessment not connected' : 'Weighted risk score ≥ 75'}
             </p>
           </div>
         </article>
@@ -233,7 +273,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {awaitingHeaderBadge}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              Median review SLA: 22 mins
+              {isLiveData ? 'Review SLA not available' : 'Median review SLA: 22 mins'}
             </p>
           </div>
         </article>
@@ -250,10 +290,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               Unique Domains
             </h2>
             <p className="font-headline text-headline-md text-light-on-surface tabular-nums mt-1">
-              6,418
+              {isLiveData ? uniqueDomains : '6,418'}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              412 registered within last 14 days
+              {isLiveData ? 'Based on extracted complaint indicators' : '412 registered within last 14 days'}
             </p>
           </div>
           <div className="w-10 h-10 rounded bg-light-surface-container-low flex items-center justify-center text-light-primary shrink-0">
@@ -267,10 +307,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               Previously Reported Domains
             </h2>
             <p className="font-headline text-headline-md text-light-on-surface tabular-nums mt-1">
-              1,284
+              {isLiveData ? repeatedDomainCount : '1,284'}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              Linked to ≥ 2 NCRP complaints
+              {isLiveData ? 'Repeated in imported complaint records' : 'Linked to ≥ 2 NCRP complaints'}
             </p>
           </div>
           <div className="w-10 h-10 rounded bg-warning-container flex items-center justify-center text-on-warning-container shrink-0">
@@ -284,10 +324,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               Confirmed Blacklist Matches
             </h2>
             <p className="font-headline text-headline-md text-light-error tabular-nums mt-1">
-              893
+              {isLiveData ? 'Not checked' : '893'}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              I4C, CERT-In &amp; RBI Mule Registry
+              {isLiveData ? 'Blacklist lookup is not connected' : 'I4C, CERT-In &amp; RBI Mule Registry'}
             </p>
           </div>
           <div className="w-10 h-10 rounded bg-light-error-container flex items-center justify-center text-light-on-error-container shrink-0">
@@ -306,7 +346,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 Priority Investigation Queue
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Sorted by weighted risk score and NCRP complaint velocity
+                {isLiveData
+                  ? 'Imported complaints; risk scores are not available from the current API.'
+                  : 'Sorted by weighted risk score and NCRP complaint velocity'}
               </p>
             </div>
             <div className="flex items-center gap-gutter-xs">
@@ -322,10 +364,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                     : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
                 }`}
               >
-                All ({isDefaultScope ? 142 : scopedComplaints.length})
+                All ({isLiveData ? scopedComplaints.length : isDefaultScope ? 142 : scopedComplaints.length})
               </button>
               <button
                 type="button"
+                disabled={isLiveData}
                 onClick={() => {
                   setQueueTab('awaiting');
                   setPage(1);
@@ -347,10 +390,12 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 className={`px-gutter-sm py-1 rounded font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
                   queueTab === 'blacklisted'
                     ? 'bg-light-primary-tint text-light-on-primary-tint'
+                    : isLiveData
+                    ? 'text-light-outline cursor-not-allowed'
                     : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
                 }`}
               >
-                Blacklisted ({blacklistedTabCount})
+                {isLiveData ? 'Blacklist (not checked)' : `Blacklisted (${blacklistedTabCount})`}
               </button>
             </div>
           </div>
@@ -424,11 +469,13 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                         {item.classification}
                       </td>
                       <td
-                        className={`px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums whitespace-nowrap ${riskScoreColorClass(
-                          item.riskScore
-                        )}`}
+                        className={`px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums whitespace-nowrap ${
+                          item.backendRecord
+                            ? 'text-light-on-surface-variant'
+                            : riskScoreColorClass(item.riskScore)
+                        }`}
                       >
-                        {item.riskScore} / 100
+                        {item.backendRecord ? 'Not assessed' : `${item.riskScore} / 100`}
                       </td>
                       <td className="px-gutter-md py-gutter-sm">
                         <StatusBadge status={item.verificationStatus} />
@@ -454,8 +501,12 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
           <div className="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
             <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              Showing {paginatedRows.length} of {isDefaultScope && queueTab === 'all' ? 142 : tableRows.length}{' '}
-              high-risk investigations (Page {safePage} of {totalPages})
+              Showing {paginatedRows.length} of {isLiveData
+                ? tableRows.length
+                : isDefaultScope && queueTab === 'all'
+                ? 142
+                : tableRows.length}{' '}
+              {isLiveData ? 'complaints' : 'high-risk investigations'} (Page {safePage} of {totalPages})
             </span>
             <div className="flex items-center gap-gutter-xs">
               <button
@@ -499,6 +550,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               </span>
             </header>
             <ul className="flex flex-col gap-gutter-md">
+              {activityFeed.length === 0 && (
+                <li className="font-body text-body-sm text-light-on-surface-variant">
+                  No activity feed is available from the backend.
+                </li>
+              )}
               {activityFeed.slice(0, 5).map((act) => (
                 <li key={act.id} className="flex items-start gap-gutter-sm">
                   <Icon name={act.icon} className={`text-[18px] mt-0.5 shrink-0 ${toneClass(act.tone)}`} />
@@ -531,11 +587,15 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 Active Threat Categories
               </h2>
               <span className="font-label text-label-sm text-light-outline tabular-nums shrink-0">
-                142 Cases
+                {isLiveData ? 'Not classified' : '142 Cases'}
               </span>
             </header>
             <div className="flex flex-col gap-gutter-sm">
-              {threatBreakdown.map((item) => (
+              {isLiveData ? (
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  Threat categories are not classified by the current complaint API.
+                </p>
+              ) : threatBreakdown.map((item) => (
                 <button
                   key={item.label}
                   type="button"

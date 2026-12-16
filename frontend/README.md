@@ -1,20 +1,23 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Thedal-Intel frontend
 
-# Run and deploy your AI Studio app
+React/Vite dashboard for the Thedal-Intel complaint and indicator API.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/f55038a9-6490-4a84-a551-8bcd538deac2
+**Prerequisites:** Node.js 20.19+ and the backend running at `http://127.0.0.1:8000`.
 
-## Run Locally
+```powershell
+npm install
+npm run dev
+```
 
-**Prerequisites:**  Node.js
+Open <http://localhost:3000>. The development server proxies `/api` requests to the backend. Set `API_PROXY_TARGET` to use a different backend URL.
 
+The complaint queue uses stored backend records when available. With no saved records or no backend connection, the dashboard displays clearly identified sample data. Analyst decisions, assignment, risk assessment, evidence capture, notices, and takedown workflows remain prototype-only and are not saved to the backend.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Validate
+
+```powershell
+npm run lint
+npm run build
+```

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   INITIAL_ACTIVITY_FEED,
   INITIAL_COMPLAINTS,
@@ -15,8 +15,11 @@ import {
   NavSectionId,
   SystemNotification,
   TimeframeOption,
+  UploadSummary,
   VerificationStatus,
 } from './types/intelligence';
+import { listComplaints, listIndicators, uploadComplaints } from './services/api';
+import { mapApiComplaint } from './services/complaintMapper';
 import { ShellLayout } from './components/ShellLayout';
 import { OverviewScreen } from './components/OverviewScreen';
 import { ComplaintsQueueScreen, QueueFilterTab } from './components/ComplaintsQueueScreen';
@@ -29,9 +32,43 @@ import {
 } from './components/Modals';
 import { SpecialistModules } from './components/SpecialistModules';
 
+async function loadBackendComplaints(): Promise<ComplaintInvestigation[]> {
+  const [complaints, indicators] = await Promise.all([listComplaints(), listIndicators()]);
+  const referenceCounts = new Map<string, number>();
+  for (const complaint of complaints) {
+    if (complaint.reference_id) {
+      referenceCounts.set(
+        complaint.reference_id,
+        (referenceCounts.get(complaint.reference_id) ?? 0) + 1
+      );
+    }
+  }
+
+  return complaints.map((complaint) => {
+    const referenceCount = complaint.reference_id
+      ? referenceCounts.get(complaint.reference_id) ?? 0
+      : 0;
+    const displayId =
+      complaint.reference_id && referenceCount > 1
+        ? `${complaint.reference_id} · ${complaint.id}`
+        : complaint.reference_id || `Complaint ${complaint.id}`;
+    return mapApiComplaint(
+      complaint,
+      indicators.filter((indicator) => indicator.complaint_id === complaint.id),
+      displayId
+    );
+  });
+}
+
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Unknown error';
+}
+
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavSectionId>('overview');
   const [complaints, setComplaints] = useState<ComplaintInvestigation[]>(INITIAL_COMPLAINTS);
+  const [backendMessage, setBackendMessage] = useState('Connecting to the complaint API…');
+  const loadVersion = useRef(0);
   const [selectedComplaintId, setSelectedComplaintId] = useState<string>('NCRP-2026-TN-084912');
   const [activeInvestigationId, setActiveInvestigationId] =
     useState<string>('NCRP-2026-TN-084912');
@@ -55,6 +92,41 @@ export default function App() {
   const [activeEvidence, setActiveEvidence] = useState<EvidenceArtifact | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    const version = loadVersion.current;
+    loadBackendComplaints()
+      .then((records) => {
+        if (!active || version !== loadVersion.current) return;
+        if (records.length === 0) {
+          setComplaints(INITIAL_COMPLAINTS);
+          setBackendMessage('Connected; no stored complaints yet. Showing sample dashboard data.');
+          return;
+        }
+        setComplaints(records);
+        setSelectedComplaintId(records[0].id);
+        setActiveInvestigationId(records[0].id);
+        setTimeframe('All Time');
+        setActivityFeed([]);
+        setNotifications([]);
+        setIssuedActions([]);
+        setBackendMessage(
+          `Connected; showing ${records.length} saved complaint(s). Assignments, verification, risk, and enforcement workflows are prototype-only.`
+        );
+      })
+      .catch((error: unknown) => {
+        if (active && version === loadVersion.current) {
+          setBackendMessage(
+            `Backend unavailable; showing sample data. ${getErrorMessage(error)}`
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3200);
@@ -63,7 +135,7 @@ export default function App() {
   const awaitingLive = complaints.filter(
     (c) => c.verificationStatus === 'Awaiting Verification'
   ).length;
-  const verificationBadgeCount = 18 + (awaitingLive - 4);
+  const verificationBadgeCount = awaitingLive;
 
   const activeInvestigation =
     complaints.find((c) => c.id === activeInvestigationId) || complaints[0];
@@ -245,71 +317,75 @@ export default function App() {
     showToast(`Domain takedown request dispatched for ${c.primaryDomain}.`);
   };
 
-  const handleImportComplaint = (payload: {
-    id: string;
-    domain: string;
-    vpa: string;
-    classification: string;
-    amountInr: number;
-    jurisdiction: Exclude<JurisdictionUnit, 'All Tamil Nadu Units'>;
-  }) => {
-    const newCase: ComplaintInvestigation = {
-      ...INITIAL_COMPLAINTS[0],
-      id: payload.id,
-      unit: payload.jurisdiction,
-      jurisdiction: payload.jurisdiction,
-      reportedAt: '03 Dec 2026, Just now',
-      reportedShort: `${payload.jurisdiction.split(' ')[0]} · Just now`,
-      timeframeBucket: 'Last 24 Hours',
-      primaryDomain: payload.domain,
-      originalUrl: `https://${payload.domain}/verify`,
-      finalRedirectUrl: `https://${payload.domain}/upi-collect`,
-      vpa: payload.vpa,
-      classification: payload.classification,
-      amountInr: payload.amountInr,
-      amountFormatted: `₹${payload.amountInr.toLocaleString('en-IN')}`,
-      riskScore: 85,
-      aiConfidence: 91,
-      verificationStatus: 'Awaiting Verification',
-      assignedAnalyst: 'Unassigned',
-      screenshotUrl: '',
-      capturedPageTitle: `Captured Portal — ${payload.domain}`,
-      auditLog: [
-        {
-          id: `AUD-${Date.now()}`,
-          timestamp: '03 Dec 2026, Just now',
-          actor: 'Batch Ingestion Pipeline',
-          action: 'Ingested and enriched via automated risk engine',
-        },
-      ],
-    };
-
-    setComplaints((prev) => [newCase, ...prev]);
-    setSelectedComplaintId(newCase.id);
+  const handleImportBatch = async (file: File): Promise<UploadSummary> => {
+    const summary = await uploadComplaints(file);
+    loadVersion.current += 1;
     setImportModalOpen(false);
-    showToast(`Ingested ${newCase.id} and queued for verification.`);
+
+    try {
+      const records = await loadBackendComplaints();
+      if (records.length > 0) {
+        setComplaints(records);
+        setSelectedComplaintId(records[0].id);
+        setActiveInvestigationId(records[0].id);
+        setTimeframe('All Time');
+        setActivityFeed([]);
+        setNotifications([]);
+        setIssuedActions([]);
+        setBackendMessage(
+          `Connected; showing ${records.length} saved complaint(s). Assignments, verification, risk, and enforcement workflows are prototype-only.`
+        );
+      } else {
+        setComplaints(INITIAL_COMPLAINTS);
+        setBackendMessage('Connected; no stored complaints. Showing sample dashboard data.');
+      }
+    } catch (error) {
+      const importedRecords = summary.complaints.map((complaint) =>
+        mapApiComplaint(complaint, [])
+      );
+      if (importedRecords.length > 0) {
+        setComplaints(importedRecords);
+        setSelectedComplaintId(importedRecords[0].id);
+        setActiveInvestigationId(importedRecords[0].id);
+      }
+      setBackendMessage(
+        `Upload succeeded, but refreshing saved complaints failed: ${getErrorMessage(error)}`
+      );
+    }
+
+    showToast(
+      `Imported ${summary.imported_rows} row(s); rejected ${summary.rejected_rows}; extracted ${summary.extracted_indicators} indicator(s).`
+    );
+    return summary;
   };
 
   const handleExportDailyBrief = () => {
+    const generatedAt = new Date();
+    const highRiskCount = complaints.filter((complaint) => complaint.riskScore >= 75).length;
+    const highRiskSummary = complaints.some((complaint) => complaint.backendRecord)
+      ? 'Not assessed'
+      : highRiskCount;
     const lines = [
       'TAMIL NADU CYBER CRIME WING — DAILY INTELLIGENCE BRIEF',
-      `Generated: 03 Dec 2026 | Scope: ${jurisdiction} | Window: ${timeframe}`,
-      `Total Complaints: 14,892 | High-Risk: 142 | Awaiting Verification: ${verificationBadgeCount}`,
+      `Generated: ${generatedAt.toLocaleString()} | Scope: ${jurisdiction} | Window: ${timeframe}`,
+      `Total Complaints: ${complaints.length} | High-Risk: ${highRiskSummary} | Awaiting Verification: ${verificationBadgeCount}`,
       '',
       'PRIORITY INVESTIGATIONS:',
       ...complaints.slice(0, 6).map(
         (c) =>
-          `- ${c.id} | ${c.primaryDomain} | ${c.classification} | Risk ${c.riskScore}/100 | ${c.verificationStatus} | ${c.amountFormatted}`
+          `- ${c.id} | ${c.primaryDomain} | ${c.classification} | ${
+            c.backendRecord ? 'Risk not assessed' : `Risk ${c.riskScore}/100`
+          } | ${c.verificationStatus} | ${c.amountFormatted}`
       ),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'TNCCW_Daily_Intelligence_Brief_2026-12-03.txt';
+    a.download = `TNCCW_Daily_Intelligence_Brief_${generatedAt.toISOString().slice(0, 10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Exported TNCCW_Daily_Intelligence_Brief_2026-12-03.txt');
+    showToast(`Exported TNCCW_Daily_Intelligence_Brief_${generatedAt.toISOString().slice(0, 10)}.txt`);
   };
 
   return (
@@ -341,6 +417,13 @@ export default function App() {
         handleInspectComplaint(cid);
       }}
     >
+      <div
+        role="status"
+        aria-live="polite"
+        className="mx-gutter-md mt-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant"
+      >
+        {backendMessage}
+      </div>
       {activeNav === 'overview' && (
         <OverviewScreen
           complaints={complaints}
@@ -424,7 +507,7 @@ export default function App() {
       {importModalOpen && (
         <ImportBatchModal
           onClose={() => setImportModalOpen(false)}
-          onImport={handleImportComplaint}
+          onImport={handleImportBatch}
         />
       )}
 

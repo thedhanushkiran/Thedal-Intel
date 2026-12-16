@@ -9,15 +9,13 @@ Implemented:
 - Complaint validation and raw-row preservation
 - Deterministic extraction of URLs, domains, emails, phones, social identifiers, UPI IDs, and crypto-like addresses
 - Complaint and indicator APIs
+- Passive domain, TLS, website, payment, and risk-analysis modules
 - Focused unit and API tests
 
 Not implemented:
-- Website/DNS/blacklist intelligence
-- Risk scoring and classification
-- Notice generation
-- Monitoring
+- Persistence for analyst decisions, assignments, and notices
+- Monitoring and evidence capture workflows
 - Local LLM interpretation
-- React frontend
 
 ## Setup
 ```powershell
@@ -28,6 +26,8 @@ uvicorn app.main:app --reload
 ```
 
 API docs: <http://127.0.0.1:8000/docs>
+
+The React dashboard lives in `../frontend`. Its Vite development server proxies API requests to this backend.
 
 ## Run tests
 ```powershell

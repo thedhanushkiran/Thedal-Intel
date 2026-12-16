@@ -66,7 +66,14 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
       if (timeframe === 'Last 24 Hours' && c.timeframeBucket !== 'Last 24 Hours') {
         return false;
       }
-      if (timeframe === 'Last 7 Days' && c.timeframeBucket === 'Last 30 Days') {
+      if (
+        timeframe === 'Last 7 Days' &&
+        c.timeframeBucket !== 'Last 24 Hours' &&
+        c.timeframeBucket !== 'Last 7 Days'
+      ) {
+        return false;
+      }
+      if (timeframe === 'Last 30 Days' && c.timeframeBucket === 'All Time') {
         return false;
       }
       if (activeTab === 'unassigned' && c.assignedAnalyst !== 'Unassigned') {

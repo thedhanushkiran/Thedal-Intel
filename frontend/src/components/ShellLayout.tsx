@@ -276,6 +276,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
                   <option value="Last 24 Hours">Last 24 Hours</option>
                   <option value="Last 7 Days">Last 7 Days</option>
                   <option value="Last 30 Days">Last 30 Days</option>
+                  <option value="All Time">All Time</option>
                 </select>
               </>
             )}

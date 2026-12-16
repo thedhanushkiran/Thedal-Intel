@@ -71,15 +71,17 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
   };
 
   const matchedCount = complaint.blacklistChecks.filter((b) => b.matched).length;
-  const riskLabel =
-    complaint.riskScore >= 85
+  const riskLabel = complaint.backendRecord
+    ? 'Risk not assessed'
+    : complaint.riskScore >= 85
       ? `Critical Risk (${complaint.riskScore}%)`
       : complaint.riskScore >= 70
       ? `High Risk (${complaint.riskScore}%)`
       : `Low Risk (${complaint.riskScore}%)`;
 
-  const riskBadgeClasses =
-    complaint.riskScore >= 75
+  const riskBadgeClasses = complaint.backendRecord
+    ? 'bg-light-surface-container-low text-light-on-surface-variant'
+    : complaint.riskScore >= 75
       ? 'bg-light-error-container text-light-on-error-container'
       : 'bg-success-container text-on-success-container';
 
@@ -133,24 +135,30 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
           </p>
         </div>
 
-        <div className="flex items-center gap-gutter-sm">
-          <button
-            type="button"
-            onClick={onDraftSec91}
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap shrink-0"
-          >
-            <Icon name="gavel" className="text-[18px]" />
-            <span>Draft Sec 91 Notice</span>
-          </button>
-          <button
-            type="button"
-            onClick={onRequestTakedown}
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-error text-light-on-error font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change whitespace-nowrap shrink-0"
-          >
-            <Icon name="block" className="text-[18px]" />
-            <span>Request Domain Takedown</span>
-          </button>
-        </div>
+        {complaint.backendRecord ? (
+          <p className="max-w-xs font-body text-body-sm text-light-on-surface-variant">
+            Notice and enforcement actions are not connected to the backend.
+          </p>
+        ) : (
+          <div className="flex items-center gap-gutter-sm">
+            <button
+              type="button"
+              onClick={onDraftSec91}
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap shrink-0"
+            >
+              <Icon name="gavel" className="text-[18px]" />
+              <span>Draft Sec 91 Notice</span>
+            </button>
+            <button
+              type="button"
+              onClick={onRequestTakedown}
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-error text-light-on-error font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change whitespace-nowrap shrink-0"
+            >
+              <Icon name="block" className="text-[18px]" />
+              <span>Request Domain Takedown</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 12-Column Investigation Split */}
@@ -163,7 +171,11 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               <h2 className="font-headline text-headline-sm text-light-on-surface">
                 Extracted URLs &amp; Domains
               </h2>
-              <span className="font-label text-label-sm text-light-outline">4 Indicators</span>
+              <span className="font-label text-label-sm text-light-outline">
+                {complaint.backendRecord
+                  ? `${complaint.backendRecord.indicators.length} Indicators`
+                  : '4 Indicators'}
+              </span>
             </header>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
               <div className="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
@@ -486,6 +498,48 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
 
         {/* Right Contextual Panel (4 cols): Risk Visualisation, AI Explanation, Evidence & Human Verification */}
         <aside className="xl:col-span-4 flex flex-col gap-gutter-md">
+          {complaint.backendRecord && (
+            <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+              <header className="border-b border-light-outline-variant pb-gutter-sm">
+                <h2 className="font-title text-title-md text-light-on-surface">
+                  Original Complaint Record
+                </h2>
+                <p className="font-mono text-mono-sm text-light-on-surface-variant">
+                  {complaint.backendRecord.sourceFilename} · row {complaint.backendRecord.sourceRowNumber}
+                </p>
+              </header>
+              <p className="font-body text-body-sm text-light-on-surface whitespace-pre-wrap break-words">
+                {complaint.backendRecord.crimeAdditionalInformation || 'No complaint narrative supplied.'}
+              </p>
+              <p className="font-body text-body-sm text-light-on-surface-variant whitespace-pre-wrap break-words">
+                {complaint.backendRecord.suspectDetails
+                  ? `Suspect details: ${complaint.backendRecord.suspectDetails}`
+                  : 'No suspect details supplied.'}
+              </p>
+              <div className="border-t border-light-outline-variant pt-gutter-sm">
+                <h3 className="font-label text-label-sm text-light-on-surface-variant">
+                  Deterministically extracted indicators
+                </h3>
+                {complaint.backendRecord.indicators.length === 0 ? (
+                  <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
+                    No indicators were extracted.
+                  </p>
+                ) : (
+                  <ul className="mt-1 flex flex-col gap-1">
+                    {complaint.backendRecord.indicators.map((indicator, index) => (
+                      <li
+                        key={`${indicator.kind}-${indicator.normalizedValue}-${index}`}
+                        className="font-mono text-mono-sm text-light-on-surface break-all"
+                      >
+                        {indicator.kind}: {indicator.value}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          )}
+
           {/* Risk Visualisation Card */}
           <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
             <header className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
@@ -495,7 +549,9 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               <span
                 className={`px-gutter-sm py-0.5 rounded-sm font-label text-label-sm shrink-0 ${riskBadgeClasses}`}
               >
-                {complaint.riskScore >= 85
+                {complaint.backendRecord
+                  ? 'Not assessed'
+                  : complaint.riskScore >= 85
                   ? 'Critical'
                   : complaint.riskScore >= 70
                   ? 'High'
@@ -510,7 +566,7 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
                     complaint.riskScore >= 75 ? 'text-light-error' : 'text-light-on-surface'
                   }`}
                 >
-                  {complaint.riskScore}%
+                  {complaint.backendRecord ? 'Not assessed' : `${complaint.riskScore}%`}
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   Weighted Risk Score
@@ -518,7 +574,7 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               </div>
               <div className="text-right">
                 <p className="font-headline text-headline-sm text-light-on-surface tabular-nums">
-                  {complaint.aiConfidence}%
+                  {complaint.backendRecord ? 'Not assessed' : `${complaint.aiConfidence}%`}
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant">AI Confidence</p>
               </div>
@@ -528,14 +584,17 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               <div>
                 <div className="flex justify-between font-body text-body-sm mb-1">
                   <span className="text-light-on-surface">
-                    Website Risk ({complaint.websiteFlagsCount} flags)
+                    Website Risk
+                    {complaint.backendRecord
+                      ? ' (not assessed)'
+                      : ` (${complaint.websiteFlagsCount} flags)`}
                   </span>
                   <span
                     className={`font-label tabular-nums ${
                       complaint.websiteRisk >= 75 ? 'text-light-error' : 'text-light-on-surface'
                     }`}
                   >
-                    {complaint.websiteRisk}%
+                    {complaint.backendRecord ? 'Not assessed' : `${complaint.websiteRisk}%`}
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
@@ -551,14 +610,17 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               <div>
                 <div className="flex justify-between font-body text-body-sm mb-1">
                   <span className="text-light-on-surface">
-                    Payment Risk ({complaint.paymentFlagsCount} flags)
+                    Payment Risk
+                    {complaint.backendRecord
+                      ? ' (not assessed)'
+                      : ` (${complaint.paymentFlagsCount} flags)`}
                   </span>
                   <span
                     className={`font-label tabular-nums ${
                       complaint.paymentRisk >= 75 ? 'text-light-error' : 'text-light-on-surface'
                     }`}
                   >
-                    {complaint.paymentRisk}%
+                    {complaint.backendRecord ? 'Not assessed' : `${complaint.paymentRisk}%`}
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
@@ -596,7 +658,9 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               </p>
               {complaint.evidenceRefs.length === 0 ? (
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Automated evidence bundle queued for archival.
+                  {complaint.backendRecord
+                    ? 'No evidence capture service is connected for this record.'
+                    : 'Automated evidence bundle queued for archival.'}
                 </p>
               ) : (
                 complaint.evidenceRefs.map((evd) => (
@@ -622,6 +686,12 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               </p>
             </header>
 
+            {complaint.backendRecord ? (
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                Verification decisions are not persisted by the current API. This complaint remains
+                awaiting an authorized analyst review.
+              </p>
+            ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-sm">
               <fieldset className="flex flex-col gap-gutter-xs">
                 <legend className="font-label text-label-lg text-light-on-surface mb-1">
@@ -761,6 +831,7 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
                 <span>Record Analyst Decision</span>
               </button>
             </form>
+            )}
           </section>
         </aside>
       </div>
