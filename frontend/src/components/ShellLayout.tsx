@@ -5,6 +5,7 @@ import {
   SystemNotification,
   TimeframeOption,
 } from '../types/intelligence';
+import cyberCrimeWingLogo from '../assets/images/tamilnadu-cyber-crime-wing.jpg';
 import { SessionUser } from '../services/api';
 import { Icon } from './Icon';
 
@@ -138,10 +139,14 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
             <button
               type="button"
               onClick={() => handleNavClick('overview')}
-              className="w-8 h-8 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 focus-visible:outline-2 focus-visible:outline-white"
-              title="Thedal Intelligence"
+              className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-white"
+              title="Thedal Intelligence — Tamil Nadu Cyber Crime Wing"
             >
-              <Icon name="shield_lock" className="text-[20px]" />
+              <img
+                src={cyberCrimeWingLogo}
+                alt="Tamil Nadu Cyber Crime Wing logo"
+                className="h-full w-full object-contain"
+              />
             </button>
             {!sidebarCollapsed && (
               <div className="sidebar-label min-w-0">
@@ -149,7 +154,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
                   Thedal Intelligence
                 </p>
                 <p className="font-label text-label-sm text-on-navy-surface-elevated opacity-75 truncate">
-                  Cyber Intelligence
+                  Tamil Nadu Cyber Crime Wing
                 </p>
               </div>
             )}

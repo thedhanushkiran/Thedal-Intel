@@ -19,6 +19,8 @@ Open <http://localhost:3000>. The development server proxies `/api` requests to 
 
 The complaint queue uses stored backend records when available. With no saved records or no backend connection, the dashboard displays clearly identified sample data. Analyst decisions, assignment, risk assessment, evidence capture, notices, and takedown workflows remain prototype-only and are not saved to the backend.
 
+The Tamil Nadu Cyber Crime Wing logo asset is sourced from its [verified official account](https://x.com/tncybercrimeoff).
+
 ## Validate
 
 ```powershell

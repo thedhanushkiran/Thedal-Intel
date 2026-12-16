@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import cyberCrimeWingLogo from '../assets/images/tamilnadu-cyber-crime-wing.jpg';
 import { login, SessionUser } from '../services/api';
 import { Icon } from './Icon';
 
@@ -30,15 +31,17 @@ export function LoginScreen({ initialError, onLogin }: LoginScreenProps) {
     <main className="min-h-screen bg-light-surface flex items-center justify-center p-gutter-md">
       <section className="w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg">
         <div className="mb-gutter-lg flex items-center gap-gutter-md">
-          <div className="flex h-12 w-12 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
-            <Icon name="shield_lock" className="text-[26px]" />
-          </div>
+          <img
+            src={cyberCrimeWingLogo}
+            alt="Tamil Nadu Cyber Crime Wing logo"
+            className="h-12 w-12 rounded-full border border-light-outline-variant bg-white object-contain"
+          />
           <div>
             <h1 className="font-headline text-headline-md text-light-on-surface">
               Thedal Intelligence
             </h1>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Secure investigation dashboard
+              Tamil Nadu Cyber Crime Wing
             </p>
           </div>
         </div>
