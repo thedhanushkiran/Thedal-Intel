@@ -22,7 +22,7 @@ class UserCreate(BaseModel):
     full_name: str = Field(min_length=1, max_length=120)
     email: str = Field(min_length=5, max_length=254)
     password: str = Field(min_length=12, max_length=128)
-    role: Literal["admin", "analyst"] = "analyst"
+    role: Literal["admin", "analyst", "intern"] = "analyst"
 
     @field_validator("full_name")
     @classmethod
@@ -47,7 +47,7 @@ class UserOut(BaseModel):
     id: int
     full_name: str
     email: str
-    role: Literal["admin", "analyst"]
+    role: Literal["admin", "analyst", "intern"]
     created_at: datetime
 
 

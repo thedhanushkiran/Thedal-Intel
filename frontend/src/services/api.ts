@@ -8,7 +8,7 @@ export interface SessionUser {
   id: number;
   full_name: string;
   email: string;
-  role: 'admin' | 'analyst';
+  role: 'admin' | 'analyst' | 'intern';
   created_at: string;
 }
 
@@ -16,7 +16,7 @@ export interface CreateUserPayload {
   full_name: string;
   email: string;
   password: string;
-  role: 'admin' | 'analyst';
+  role: 'admin' | 'analyst' | 'intern';
 }
 
 export class ApiError extends Error {

@@ -1,6 +1,12 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { createUser, listUsers, SessionUser } from '../services/api';
 
+const roleLabels: Record<SessionUser['role'], string> = {
+  admin: 'Administrator',
+  analyst: 'Analyst',
+  intern: 'CyberSecurity Intern',
+};
+
 interface AccountManagementScreenProps {
   currentUser: SessionUser;
 }
@@ -13,7 +19,7 @@ export function AccountManagementScreen({ currentUser }: AccountManagementScreen
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'admin' | 'analyst'>('analyst');
+  const [role, setRole] = useState<SessionUser['role']>('analyst');
   const [submitting, setSubmitting] = useState(false);
 
   const refreshUsers = async () => {
@@ -104,10 +110,11 @@ export function AccountManagementScreen({ currentUser }: AccountManagementScreen
               <span className="font-label text-label-lg text-light-on-surface">Role</span>
               <select
                 value={role}
-                onChange={(event) => setRole(event.target.value as 'admin' | 'analyst')}
+                onChange={(event) => setRole(event.target.value as SessionUser['role'])}
                 className="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-2 font-body text-body-sm"
               >
                 <option value="analyst">Analyst</option>
+                <option value="intern">CyberSecurity Intern</option>
                 <option value="admin">Administrator</option>
               </select>
             </label>
@@ -142,7 +149,7 @@ export function AccountManagementScreen({ currentUser }: AccountManagementScreen
                     <tr key={user.id}>
                       <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{user.full_name}</td>
                       <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{user.email}</td>
-                      <td className="px-gutter-md py-gutter-sm font-body text-body-sm capitalize">{user.role}</td>
+                      <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{roleLabels[user.role]}</td>
                     </tr>
                   ))}
                 </tbody>

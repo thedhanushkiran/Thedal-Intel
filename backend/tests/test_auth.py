@@ -112,6 +112,36 @@ def test_password_policy_and_login_failure():
         assert missing_password.status_code == 401
 
 
+def test_cybersecurity_intern_can_use_dashboard_but_cannot_manage_accounts():
+    payload = {
+        "full_name": "Dhanush",
+        "email": "dhanush@example.test",
+        "password": "intern-password-123",
+        "role": "intern",
+    }
+
+    with TestClient(app) as admin_client:
+        admin_login = admin_client.post(
+            "/api/v1/auth/login",
+            json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
+        )
+        assert admin_login.status_code == 200
+        created = admin_client.post("/api/v1/auth/users", json=payload)
+        assert created.status_code == 201
+        assert created.json()["role"] == "intern"
+
+    with TestClient(app) as intern_client:
+        login = intern_client.post(
+            "/api/v1/auth/login",
+            json={"email": payload["email"], "password": payload["password"]},
+        )
+        assert login.status_code == 200
+        assert login.json()["role"] == "intern"
+        assert intern_client.get("/api/v1/complaints").status_code == 200
+        assert intern_client.get("/api/v1/auth/users").status_code == 403
+        assert intern_client.post("/api/v1/auth/users", json=payload).status_code == 403
+
+
 def test_password_verification_rejects_malformed_hash_material():
     short_salt = base64.b64encode(b"short").decode("ascii")
     valid_length_hash = base64.b64encode(b"x" * 64).decode("ascii")

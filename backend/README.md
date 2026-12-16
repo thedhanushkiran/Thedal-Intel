@@ -28,7 +28,7 @@ python -m app.cli create-admin
 uvicorn app.main:app --reload
 ```
 
-The bootstrap command prompts for the initial administrator details and refuses to run once any user exists. Administrators create additional accounts in the dashboard; public sign-up is disabled. Passwords are stored as salted scrypt hashes. Configure a stable, private `SESSION_SECRET` for deployments and set `SESSION_COOKIE_SECURE=true` when serving over HTTPS. Authenticated sessions are required for complaint, indicator, and intelligence endpoints; `/health` remains public.
+The bootstrap command prompts for the initial administrator details and refuses to run once any user exists. Administrators create additional accounts in the dashboard; public sign-up is disabled. Analyst and CyberSecurity Intern accounts can use the dashboard but cannot manage accounts. Passwords are stored as salted scrypt hashes. Configure a stable, private `SESSION_SECRET` for deployments and set `SESSION_COOKIE_SECURE=true` when serving over HTTPS. Authenticated sessions are required for complaint, indicator, and intelligence endpoints; `/health` remains public.
 
 API docs: <http://127.0.0.1:8000/docs>
 

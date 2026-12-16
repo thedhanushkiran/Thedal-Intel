@@ -229,7 +229,11 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
                 {currentUser.full_name}
               </p>
               <p className="font-mono text-mono-sm text-on-navy-surface-elevated opacity-75 truncate">
-                {currentUser.role === 'admin' ? 'Administrator' : 'Analyst'}
+                {currentUser.role === 'admin'
+                  ? 'Administrator'
+                  : currentUser.role === 'intern'
+                    ? 'CyberSecurity Intern'
+                    : 'Analyst'}
               </p>
             </div>
           )}
