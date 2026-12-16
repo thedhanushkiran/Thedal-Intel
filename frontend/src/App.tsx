@@ -18,9 +18,19 @@ import {
   UploadSummary,
   VerificationStatus,
 } from './types/intelligence';
-import { listComplaints, listIndicators, uploadComplaints } from './services/api';
+import {
+  ApiError,
+  getCurrentUser,
+  listComplaints,
+  listIndicators,
+  logout,
+  SessionUser,
+  uploadComplaints,
+} from './services/api';
 import { mapApiComplaint } from './services/complaintMapper';
 import { ShellLayout } from './components/ShellLayout';
+import { LoginScreen } from './components/LoginScreen';
+import { AccountManagementScreen } from './components/AccountManagementScreen';
 import { OverviewScreen } from './components/OverviewScreen';
 import { ComplaintsQueueScreen, QueueFilterTab } from './components/ComplaintsQueueScreen';
 import { InvestigationDetailsScreen } from './components/InvestigationDetailsScreen';
@@ -65,6 +75,9 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function App() {
+  const [authStatus, setAuthStatus] = useState<'loading' | 'signed-out' | 'signed-in'>('loading');
+  const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState<NavSectionId>('overview');
   const [complaints, setComplaints] = useState<ComplaintInvestigation[]>(INITIAL_COMPLAINTS);
   const [backendMessage, setBackendMessage] = useState('Connecting to the complaint API…');
@@ -92,7 +105,47 @@ export default function App() {
   const [activeEvidence, setActiveEvidence] = useState<EvidenceArtifact | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const clearAuthenticatedState = () => {
+    setCurrentUser(null);
+    setAuthError(null);
+    setAuthStatus('signed-out');
+    setActiveNav('overview');
+    setComplaints(INITIAL_COMPLAINTS);
+    setSelectedComplaintId('NCRP-2026-TN-084912');
+    setActiveInvestigationId('NCRP-2026-TN-084912');
+    setActivityFeed(INITIAL_ACTIVITY_FEED);
+    setNotifications(INITIAL_NOTIFICATIONS);
+    setIssuedActions(INITIAL_ISSUED_ACTIONS);
+  };
+
   useEffect(() => {
+    window.addEventListener('thedal:session-expired', clearAuthenticatedState);
+    return () => window.removeEventListener('thedal:session-expired', clearAuthenticatedState);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((user) => {
+        if (!active) return;
+        setCurrentUser(user);
+        setAuthStatus('signed-in');
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (!(error instanceof ApiError && error.status === 401)) {
+          setAuthError(getErrorMessage(error));
+        }
+        setAuthStatus('signed-out');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authStatus !== 'signed-in') return;
     let active = true;
     const version = loadVersion.current;
     loadBackendComplaints()
@@ -125,7 +178,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authStatus]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -388,8 +441,40 @@ export default function App() {
     showToast(`Exported TNCCW_Daily_Intelligence_Brief_${generatedAt.toISOString().slice(0, 10)}.txt`);
   };
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+      clearAuthenticatedState();
+    } catch (error) {
+      showToast(`Sign out failed: ${getErrorMessage(error)}`);
+    }
+  };
+
+  if (authStatus === 'loading') {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-light-surface font-body text-body-md text-light-on-surface-variant">
+        Checking your session…
+      </main>
+    );
+  }
+
+  if (authStatus === 'signed-out' || !currentUser) {
+    return (
+      <LoginScreen
+        initialError={authError}
+        onLogin={(user) => {
+          setCurrentUser(user);
+          setAuthError(null);
+          setAuthStatus('signed-in');
+        }}
+      />
+    );
+  }
+
   return (
     <ShellLayout
+      currentUser={currentUser}
+      onLogout={handleLogout}
       activeNav={activeNav}
       onNavigate={(nav) => {
         if (nav === 'ncrp-complaints') {
@@ -463,6 +548,10 @@ export default function App() {
           onViewEvidence={(evd) => setActiveEvidence(evd)}
           onRecordDecision={handleRecordDecision}
         />
+      )}
+
+      {activeNav === 'settings' && (
+        <AccountManagementScreen currentUser={currentUser} />
       )}
 
       {activeNav !== 'overview' &&

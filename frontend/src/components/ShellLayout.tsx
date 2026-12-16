@@ -5,9 +5,12 @@ import {
   SystemNotification,
   TimeframeOption,
 } from '../types/intelligence';
+import { SessionUser } from '../services/api';
 import { Icon } from './Icon';
 
 interface ShellLayoutProps {
+  currentUser: SessionUser;
+  onLogout: () => void;
   activeNav: NavSectionId;
   onNavigate: (nav: NavSectionId) => void;
   searchQuery: string;
@@ -33,6 +36,8 @@ interface NavItem {
 }
 
 export const ShellLayout: React.FC<ShellLayoutProps> = ({
+  currentUser,
+  onLogout,
   activeNav,
   onNavigate,
   searchQuery,
@@ -54,6 +59,12 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
   const notifRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const initials = currentUser.full_name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -128,17 +139,17 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
               type="button"
               onClick={() => handleNavClick('overview')}
               className="w-8 h-8 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0 focus-visible:outline-2 focus-visible:outline-white"
-              title="Agentic AI — TN Cyber Crime Wing"
+              title="Thedal Intelligence"
             >
               <Icon name="shield_lock" className="text-[20px]" />
             </button>
             {!sidebarCollapsed && (
               <div className="sidebar-label min-w-0">
                 <p className="font-headline text-title-md text-on-navy-surface leading-tight truncate">
-                  Agentic AI
+                  Thedal Intelligence
                 </p>
                 <p className="font-label text-label-sm text-on-navy-surface-elevated opacity-75 truncate">
-                  TN Cyber Crime Wing
+                  Cyber Intelligence
                 </p>
               </div>
             )}
@@ -205,18 +216,27 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
         {/* Analyst Identity Footer */}
         <div className="p-gutter-md border-t border-navy-border flex items-center gap-gutter-sm shrink-0">
           <div className="w-8 h-8 rounded-full bg-navy-surface-elevated border border-navy-border flex items-center justify-center shrink-0 font-label text-label-sm text-on-navy-surface">
-            KT
+            {initials}
           </div>
           {!sidebarCollapsed && (
             <div className="sidebar-label min-w-0">
               <p className="font-label text-label-lg text-on-navy-surface truncate">
-                Insp. K. Thirunavukkarasu
+                {currentUser.full_name}
               </p>
               <p className="font-mono text-mono-sm text-on-navy-surface-elevated opacity-75 truncate">
-                TNCCW-CHN-042
+                {currentUser.role === 'admin' ? 'Administrator' : 'Analyst'}
               </p>
             </div>
           )}
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label="Sign out"
+            title="Sign out"
+            className="ml-auto shrink-0 rounded p-2 text-on-navy-surface-elevated hover:bg-navy-surface-elevated"
+          >
+            <Icon name="logout" className="text-[18px]" />
+          </button>
         </div>
       </aside>
 

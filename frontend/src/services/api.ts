@@ -4,9 +4,38 @@ import {
   UploadSummary,
 } from '../types/intelligence';
 
+export interface SessionUser {
+  id: number;
+  full_name: string;
+  email: string;
+  role: 'admin' | 'analyst';
+  created_at: string;
+}
+
+export interface CreateUserPayload {
+  full_name: string;
+  email: string;
+  password: string;
+  role: 'admin' | 'analyst';
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
   const body = await response.text();
+
+  if (response.status === 401 && !path.endsWith('/auth/login')) {
+    window.dispatchEvent(new Event('thedal:session-expired'));
+  }
 
   if (!response.ok) {
     let detail = body || response.statusText;
@@ -23,10 +52,38 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Keep the response body as the error detail when it is not JSON.
     }
-    throw new Error(`Request failed (${response.status}): ${detail}`);
+    throw new ApiError(`Request failed (${response.status}): ${detail}`, response.status);
   }
 
-  return JSON.parse(body) as T;
+  return (body ? JSON.parse(body) : undefined) as T;
+}
+
+export function getCurrentUser(): Promise<SessionUser> {
+  return requestJson<SessionUser>('/api/v1/auth/me');
+}
+
+export function login(email: string, password: string): Promise<SessionUser> {
+  return requestJson<SessionUser>('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function logout(): Promise<void> {
+  return requestJson<void>('/api/v1/auth/logout', { method: 'POST' });
+}
+
+export function listUsers(): Promise<SessionUser[]> {
+  return requestJson<SessionUser[]>('/api/v1/auth/users');
+}
+
+export function createUser(payload: CreateUserPayload): Promise<SessionUser> {
+  return requestJson<SessionUser>('/api/v1/auth/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
 }
 
 export function listComplaints(): Promise<ApiComplaint[]> {

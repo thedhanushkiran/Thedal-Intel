@@ -25,17 +25,17 @@
   --color-on-info-container: #1E3A8A;
 
   /* Light Mode Palette */
-  --color-light-primary: #1F108E;
+  --color-light-primary: #0F766E;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #3730A3;
+  --color-light-primary-container: #115E59;
   --color-light-on-primary-container: #FFFFFF;
-  --color-light-primary-tint: #E2DFFF;
-  --color-light-on-primary-tint: #1F108E;
+  --color-light-primary-tint: #CCFBF1;
+  --color-light-on-primary-tint: #134E4A;
 
-  --color-light-secondary: #5B5A86;
+  --color-light-secondary: #475569;
   --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #CDCAFD;
-  --color-light-on-secondary-container: #18163F;
+  --color-light-secondary-container: #DCE7EF;
+  --color-light-on-secondary-container: #1E293B;
 
   --color-light-tertiary: #511C00;
   --color-light-on-tertiary: #FFFFFF;
@@ -54,17 +54,17 @@
   --color-light-surface-bright: #FFFFFF;
   --color-light-surface-container-lowest: #FFFFFF;
   --color-light-surface-container-low: #F1F5F9;
-  --color-light-surface-container: #EAEDFF;
-  --color-light-surface-container-high: #E2E7FF;
-  --color-light-surface-container-highest: #DAE2FD;
+  --color-light-surface-container: #E9F0F5;
+  --color-light-surface-container-high: #DCE7EF;
+  --color-light-surface-container-highest: #CFDDE7;
   --color-light-on-surface: #131B2E;
-  --color-light-surface-variant: #E4E0F1;
+  --color-light-surface-variant: #E2E8F0;
   --color-light-on-surface-variant: #464553;
   --color-light-outline: #64748B;
   --color-light-outline-variant: #CBD5E1;
   --color-light-inverse-surface: #283044;
   --color-light-inverse-on-surface: #EEF0FF;
-  --color-light-inverse-primary: #C3C0FF;
+  --color-light-inverse-primary: #5EEAD4;
 
   /* Spacing Gutters */
   --spacing-gutter-xs: 4px;

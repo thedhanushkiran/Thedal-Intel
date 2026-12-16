@@ -22,8 +22,11 @@ Not implemented:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[test]"
+python -m app.cli create-admin
 uvicorn app.main:app --reload
 ```
+
+The bootstrap command prompts for the initial administrator details and refuses to run once any user exists. Administrators create additional accounts in the dashboard; public sign-up is disabled. Passwords are stored as salted scrypt hashes. Configure a stable, private `SESSION_SECRET` for deployments and set `SESSION_COOKIE_SECURE=true` when serving over HTTPS. Authenticated sessions are required for complaint, indicator, and intelligence endpoints; `/health` remains public.
 
 API docs: <http://127.0.0.1:8000/docs>
 
@@ -32,11 +35,6 @@ The React dashboard lives in `../frontend`. Its Vite development server proxies 
 ## Run tests
 ```powershell
 pytest
-```
-
-## Upload example
-```powershell
-curl.exe -F "file=@complaints.xlsx" http://127.0.0.1:8000/api/v1/complaints/upload
 ```
 
 ## Limitations

@@ -11,6 +11,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[test]"
+python -m app.cli create-admin
 uvicorn app.main:app --reload
 ```
 
@@ -23,6 +24,10 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. Vite proxies `/api` requests to `http://127.0.0.1:8000`; set `API_PROXY_TARGET` to override the backend URL.
+
+The first administrator is created through the interactive command above. It only works while the configured database has no users. Administrators can create analyst and administrator accounts in the dashboard's **Settings → User accounts** section; public sign-up is disabled. User passwords are stored as salted scrypt hashes. Set `SESSION_SECRET` to a stable, private value before deployment; when serving over HTTPS, also set `SESSION_COOKIE_SECURE=true`.
+
+The complaints, indicators, and intelligence APIs require an authenticated account. `/health` remains available for health checks.
 
 ## Validation
 

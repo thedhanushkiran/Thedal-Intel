@@ -2,11 +2,23 @@ from fastapi.testclient import TestClient
 
 from app.db import Base, SessionLocal, engine
 from app.main import app
+from app.schemas import UserCreate
+from app.services.auth import create_user
 
 
 def setup_module():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        create_user(
+            db,
+            UserCreate(
+                full_name="Test Administrator",
+                email="api-admin@example.test",
+                password="test-admin-password-123",
+                role="admin",
+            ),
+        )
 
 
 def teardown_module():
@@ -20,6 +32,12 @@ def test_upload_and_indicator_api():
     )
 
     with TestClient(app) as client:
+        login = client.post(
+            "/api/v1/auth/login",
+            json={"email": "api-admin@example.test", "password": "test-admin-password-123"},
+        )
+        assert login.status_code == 200
+
         upload = client.post(
             "/api/v1/complaints/upload",
             files={"file": ("complaints.csv", csv_bytes, "text/csv")},
