@@ -134,8 +134,8 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
         }`}
       >
         {/* Brand Header */}
-        <div className="h-14 px-gutter-md border-b border-navy-border flex items-center justify-between gap-gutter-sm shrink-0">
-          <div className="flex items-center gap-gutter-sm min-w-0">
+        <div className="min-h-14 px-gutter-md py-2 border-b border-navy-border flex items-center justify-between gap-gutter-sm shrink-0">
+          <div className="flex flex-1 items-center gap-gutter-sm min-w-0">
             <button
               type="button"
               onClick={() => handleNavClick('overview')}
@@ -149,11 +149,11 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
               />
             </button>
             {!sidebarCollapsed && (
-              <div className="sidebar-label min-w-0">
+              <div className="sidebar-label min-w-0 flex-1">
                 <p className="font-headline text-title-md text-on-navy-surface leading-tight truncate">
                   Thedal Intelligence
                 </p>
-                <p className="font-label text-label-sm text-on-navy-surface-elevated opacity-75 truncate">
+                <p className="font-label text-label-sm text-on-navy-surface-elevated opacity-90 whitespace-normal break-words leading-tight">
                   Tamil Nadu Cyber Crime Wing
                 </p>
               </div>
@@ -224,11 +224,11 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
             {initials}
           </div>
           {!sidebarCollapsed && (
-            <div className="sidebar-label min-w-0">
+            <div className="sidebar-label min-w-0 flex-1">
               <p className="font-label text-label-lg text-on-navy-surface truncate">
                 {currentUser.full_name}
               </p>
-              <p className="font-mono text-mono-sm text-on-navy-surface-elevated opacity-75 truncate">
+              <p className="mt-1 inline-flex max-w-full rounded bg-navy-surface-elevated px-1.5 py-0.5 font-label text-label-sm text-on-navy-surface whitespace-normal break-words leading-tight">
                 {currentUser.role === 'admin'
                   ? 'Administrator'
                   : currentUser.role === 'intern'
