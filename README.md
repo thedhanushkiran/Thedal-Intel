@@ -2,6 +2,14 @@
 
 Thedal-Intel combines a FastAPI complaint-ingestion backend with a React/Vite investigation dashboard. The dashboard can upload CSV/XLSX complaint batches, display stored complaints, and show deterministic indicators extracted by the backend.
 
+## Start here
+
+- **Architecture, source map, data flow, and reviewer workflow:** [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md)
+- **Backend setup and API details:** [backend/README.md](backend/README.md)
+- **Frontend setup and commands:** [frontend/README.md](frontend/README.md)
+
+The active application lives in `backend/` and `frontend/`. The older nested snapshot at `frontend/Thedal-Intel/` is retained for reference only; it is not part of the active build or runtime.
+
 ## Run locally (PowerShell)
 
 Start the backend from `backend`:

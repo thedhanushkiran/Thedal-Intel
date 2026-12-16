@@ -2,6 +2,8 @@
 
 Local backend for authorised cybercrime complaint processing and cyber-indicator extraction.
 
+For the full source map, data flow, reviewer walkthrough, and validation workflow, see the [project guide](../docs/PROJECT_GUIDE.md).
+
 ## Current status
 Implemented:
 - SQLite database
