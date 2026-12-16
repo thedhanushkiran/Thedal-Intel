@@ -29,7 +29,7 @@ export function LoginScreen({ initialError, onLogin }: LoginScreenProps) {
 
   return (
     <main className="min-h-screen bg-light-surface flex items-center justify-center p-gutter-md">
-      <section className="w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg">
+      <section className="w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl shadow-lg motion-enter">
         <div className="mb-gutter-lg flex items-center gap-gutter-md">
           <img
             src={cyberCrimeWingLogo}
@@ -84,7 +84,7 @@ export function LoginScreen({ initialError, onLogin }: LoginScreenProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-1 rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-1 rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary transition-[transform,background-color,box-shadow] duration-state-change hover:-translate-y-px hover:bg-light-primary-container hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>

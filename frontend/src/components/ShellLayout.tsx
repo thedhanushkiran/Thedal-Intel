@@ -58,6 +58,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  const mainContentRef = useRef<HTMLElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const initials = currentUser.full_name
@@ -76,6 +77,15 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    const mainContent = mainContentRef.current;
+    if (!mainContent) return;
+
+    mainContent.classList.remove('motion-enter');
+    void mainContent.offsetWidth;
+    mainContent.classList.add('motion-enter');
+  }, [activeNav]);
 
   const navItems: NavItem[] = [
     { id: 'overview', label: 'Overview', icon: 'dashboard' },
@@ -118,7 +128,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden motion-backdrop-enter"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -134,21 +144,25 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
         }`}
       >
         {/* Brand Header */}
-        <div className="min-h-14 px-gutter-md py-2 border-b border-navy-border flex items-center justify-between gap-gutter-sm shrink-0">
-          <div className="flex flex-1 items-center gap-gutter-sm min-w-0">
-            <button
-              type="button"
-              onClick={() => handleNavClick('overview')}
-              className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-white"
-              title="Thedal Intelligence — Tamil Nadu Cyber Crime Wing"
-            >
-              <img
-                src={cyberCrimeWingLogo}
-                alt="Tamil Nadu Cyber Crime Wing logo"
-                className="h-full w-full object-contain"
-              />
-            </button>
-            {!sidebarCollapsed && (
+        <div
+          className={`min-h-14 px-gutter-md py-2 border-b border-navy-border flex items-center gap-gutter-sm shrink-0 ${
+            sidebarCollapsed ? 'justify-between lg:justify-center' : 'justify-between'
+          }`}
+        >
+          {!sidebarCollapsed && (
+            <div className="flex flex-1 items-center gap-gutter-sm min-w-0">
+              <button
+                type="button"
+                onClick={() => handleNavClick('overview')}
+                className="w-8 h-8 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-white transition-transform duration-state-change hover:scale-105"
+                title="Thedal Intelligence — Tamil Nadu Cyber Crime Wing"
+              >
+                <img
+                  src={cyberCrimeWingLogo}
+                  alt="Tamil Nadu Cyber Crime Wing logo"
+                  className="h-full w-full object-contain"
+                />
+              </button>
               <div className="sidebar-label min-w-0 flex-1">
                 <p className="font-headline text-title-md text-on-navy-surface leading-tight truncate">
                   Thedal Intelligence
@@ -157,22 +171,27 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
                   Tamil Nadu Cyber Crime Wing
                 </p>
               </div>
-            )}
-          </div>
+            </div>
+          )}
           <button
             id="sidebar-toggle"
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
             aria-label="Toggle navigation sidebar"
-            className="hidden lg:inline-flex p-1.5 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated transition-colors duration-state-change"
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="app-sidebar-navigation"
+            className="hidden lg:inline-flex w-8 h-8 shrink-0 items-center justify-center rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated transition-[background-color,transform] duration-state-change hover:scale-105 active:scale-95"
           >
-            <Icon name={sidebarCollapsed ? 'menu' : 'menu_open'} className="text-[20px]" />
+            <Icon
+              name={sidebarCollapsed ? 'menu' : 'menu_open'}
+              className="shrink-0 text-[20px]"
+            />
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Close navigation sidebar"
-            className="lg:hidden p-1.5 rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated"
+            className="lg:hidden w-8 h-8 shrink-0 inline-flex items-center justify-center rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated"
           >
             <Icon name="close" className="text-[20px]" />
           </button>
@@ -180,6 +199,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
 
         {/* Primary Navigation */}
         <nav
+          id="app-sidebar-navigation"
           aria-label="Main navigation"
           className="flex-1 overflow-y-auto py-gutter-md px-gutter-sm flex flex-col gap-gutter-xs"
         >
@@ -192,7 +212,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 title={sidebarCollapsed ? item.label : undefined}
-                className={`w-full text-left flex items-center justify-between gap-gutter-sm px-gutter-sm py-2 rounded transition-colors duration-state-change ${
+                className={`w-full text-left flex items-center justify-between gap-gutter-sm px-gutter-sm py-2 rounded transition-[color,background-color,transform] duration-state-change hover:-translate-y-px active:translate-y-0 ${
                   isActive
                     ? 'bg-light-primary-container text-light-on-primary-container font-label text-label-lg'
                     : 'text-on-navy-surface-elevated hover:bg-navy-surface-elevated font-body text-body-sm'
@@ -219,7 +239,11 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
         </nav>
 
         {/* Analyst Identity Footer */}
-        <div className="p-gutter-md border-t border-navy-border flex items-center gap-gutter-sm shrink-0">
+        <div
+          className={`p-gutter-md border-t border-navy-border flex items-center gap-gutter-sm shrink-0 ${
+            sidebarCollapsed ? 'flex-col' : ''
+          }`}
+        >
           <div className="w-8 h-8 rounded-full bg-navy-surface-elevated border border-navy-border flex items-center justify-center shrink-0 font-label text-label-sm text-on-navy-surface">
             {initials}
           </div>
@@ -237,12 +261,22 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
               </p>
             </div>
           )}
+          {!sidebarCollapsed && (
+            <img
+              src={cyberCrimeWingLogo}
+              alt="Tamil Nadu Cyber Crime Wing logo"
+              title="Tamil Nadu Cyber Crime Wing"
+              className="h-7 w-7 shrink-0 rounded-full bg-white p-0.5 object-contain"
+            />
+          )}
           <button
             type="button"
             onClick={onLogout}
             aria-label="Sign out"
             title="Sign out"
-            className="ml-auto shrink-0 rounded p-2 text-on-navy-surface-elevated hover:bg-navy-surface-elevated"
+            className={`w-8 h-8 shrink-0 inline-flex items-center justify-center rounded text-on-navy-surface-elevated hover:bg-navy-surface-elevated ${
+              sidebarCollapsed ? '' : 'ml-auto'
+            }`}
           >
             <Icon name="logout" className="text-[18px]" />
           </button>
@@ -332,7 +366,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-lg z-50 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-lg z-50 overflow-hidden motion-menu-enter">
                   <div className="px-gutter-md py-gutter-sm border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
                     <span className="font-title text-title-md text-light-on-surface">
                       Intelligence Alerts ({unreadCount} unread)
@@ -399,7 +433,10 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
+        <main
+          ref={mainContentRef}
+          className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg motion-enter"
+        >
           {children}
         </main>
       </div>
