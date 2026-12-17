@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
+  ApiRiskAssessment,
   ComplaintInvestigation,
+  CorrelatedComplaint,
   DecisionType,
   EvidenceArtifact,
 } from '../types/intelligence';
+import { getCorrelatedComplaints, getDomainIntelligence } from '../services/api';
 import { Icon } from './Icon';
 import { StatusBadge } from './StatusBadge';
 import { WebsiteCapturePreview } from './WebsiteCapturePreview';
@@ -21,6 +24,8 @@ interface InvestigationDetailsScreenProps {
     remarks: string;
     attachedEvidence: string;
   }) => void;
+  onOpenCorrelatedComplaint: (complaintId: number) => void;
+  onExportComplaint: (complaintId: number) => Promise<void>;
   fraudCategories: string[];
 }
 
@@ -31,6 +36,8 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
   onRequestTakedown,
   onViewEvidence,
   onRecordDecision,
+  onOpenCorrelatedComplaint,
+  onExportComplaint,
   fraudCategories,
 }) => {
   const [decision, setDecision] = useState<DecisionType>('accept');
@@ -42,6 +49,20 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
       : 'No captured artifacts linked'
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [riskAssessment, setRiskAssessment] = useState<ApiRiskAssessment | null>(null);
+  const [riskLoading, setRiskLoading] = useState(false);
+  const [riskError, setRiskError] = useState<string | null>(null);
+  const [correlationLookups, setCorrelationLookups] = useState<
+    Record<
+      number,
+      {
+        status: 'loading' | 'loaded' | 'error';
+        complaints: CorrelatedComplaint[];
+        error?: string;
+      }
+    >
+  >({});
 
   useEffect(() => {
     setDecision('accept');
@@ -52,7 +73,67 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
         ? `${complaint.evidenceRefs.map((e) => e.id).join(', ')} (All ${complaint.evidenceRefs.length} linked)`
         : 'No captured artifacts linked'
     );
+    setExporting(false);
+    setRiskAssessment(null);
+    setRiskLoading(false);
+    setRiskError(null);
+    setCorrelationLookups({});
   }, [complaint]);
+
+  const riskDomain = complaint.backendRecord?.indicators.find(
+    (indicator) => indicator.kind === 'domain'
+  )?.normalizedValue;
+
+  const handleRunRiskAnalysis = async () => {
+    if (!riskDomain) return;
+    setRiskLoading(true);
+    setRiskError(null);
+    try {
+      const result = await getDomainIntelligence(riskDomain);
+      setRiskAssessment(result.risk_assessment);
+    } catch (error) {
+      setRiskError(error instanceof Error ? error.message : 'Unknown error');
+    } finally {
+      setRiskLoading(false);
+    }
+  };
+
+  const handleCheckCorrelations = async (indicatorId: number) => {
+    setCorrelationLookups((previous) => ({
+      ...previous,
+      [indicatorId]: {
+        status: 'loading',
+        complaints: previous[indicatorId]?.complaints ?? [],
+      },
+    }));
+    try {
+      const related = await getCorrelatedComplaints(indicatorId);
+      setCorrelationLookups((previous) => ({
+        ...previous,
+        [indicatorId]: { status: 'loaded', complaints: related },
+      }));
+    } catch (error) {
+      setCorrelationLookups((previous) => ({
+        ...previous,
+        [indicatorId]: {
+          status: 'error',
+          complaints: [],
+          error: error instanceof Error ? error.message : 'Unknown error',
+        },
+      }));
+    }
+  };
+
+  const handleExport = async () => {
+    const complaintId = complaint.backendRecord?.id;
+    if (complaintId === undefined) return;
+    setExporting(true);
+    try {
+      await onExportComplaint(complaintId);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleCopy = (label: string, value: string) => {
     navigator.clipboard?.writeText(value).catch(() => {});
@@ -73,7 +154,9 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
 
   const matchedCount = complaint.blacklistChecks.filter((b) => b.matched).length;
   const riskLabel = complaint.backendRecord
-    ? 'Risk not assessed'
+    ? riskAssessment
+      ? `${riskAssessment.risk_level.toUpperCase()} Risk (${riskAssessment.score})`
+      : 'Risk not assessed'
     : complaint.riskScore >= 85
       ? `Critical Risk (${complaint.riskScore}%)`
       : complaint.riskScore >= 70
@@ -81,7 +164,9 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
       : `Low Risk (${complaint.riskScore}%)`;
 
   const riskBadgeClasses = complaint.backendRecord
-    ? 'bg-light-surface-container-low text-light-on-surface-variant'
+    ? riskAssessment && ['high', 'critical'].includes(riskAssessment.risk_level)
+      ? 'bg-light-error-container text-light-on-error-container'
+      : 'bg-light-surface-container-low text-light-on-surface-variant'
     : complaint.riskScore >= 75
       ? 'bg-light-error-container text-light-on-error-container'
       : 'bg-success-container text-on-success-container';
@@ -139,9 +224,20 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
         </div>
 
         {complaint.backendRecord ? (
-          <p className="max-w-xs font-body text-body-sm text-light-on-surface-variant">
-            Notice and enforcement actions are not connected to the backend.
-          </p>
+          <div className="flex flex-col items-start gap-gutter-xs">
+            <p className="max-w-xs font-body text-body-sm text-light-on-surface-variant">
+              Notice and enforcement actions are not connected to the backend.
+            </p>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-white font-label text-label-lg hover:opacity-90 disabled:opacity-50"
+            >
+              <Icon name="download" className="text-[18px]" />
+              <span>{exporting ? 'Preparing annexure…' : 'Export case annexure'}</span>
+            </button>
+          </div>
         ) : (
           <div className="flex items-center gap-gutter-sm">
             <button
@@ -539,10 +635,57 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
                   <ul className="mt-1 flex flex-col gap-1">
                     {complaint.backendRecord.indicators.map((indicator, index) => (
                       <li
-                        key={`${indicator.kind}-${indicator.normalizedValue}-${index}`}
-                        className="font-mono text-mono-sm text-light-on-surface break-all"
+                        key={`${indicator.id}-${index}`}
+                        className="font-body text-body-sm text-light-on-surface break-words"
                       >
-                        {indicator.kind}: {indicator.value}
+                        <p className="font-mono text-mono-sm break-all">
+                          {indicator.kind}: {indicator.value}
+                        </p>
+                        <button
+                          type="button"
+                          disabled={correlationLookups[indicator.id]?.status === 'loading'}
+                          onClick={() => handleCheckCorrelations(indicator.id)}
+                          className="mt-1 font-label text-label-sm text-light-primary hover:underline disabled:opacity-50"
+                        >
+                          {correlationLookups[indicator.id]?.status === 'loading'
+                            ? 'Checking linked complaints…'
+                            : correlationLookups[indicator.id]?.status === 'loaded'
+                            ? 'Refresh linked complaints'
+                            : 'Check linked complaints'}
+                        </button>
+                        {correlationLookups[indicator.id]?.status === 'error' && (
+                          <p role="alert" className="mt-1 text-light-error">
+                            {correlationLookups[indicator.id].error}
+                          </p>
+                        )}
+                        {correlationLookups[indicator.id]?.status === 'loaded' && (
+                          <div className="mt-1">
+                            <p className="text-light-on-surface-variant">
+                              This indicator also appears in{' '}
+                              {correlationLookups[indicator.id].complaints.length} other{' '}
+                              {correlationLookups[indicator.id].complaints.length === 1
+                                ? 'complaint'
+                                : 'complaints'}
+                              .
+                            </p>
+                            {correlationLookups[indicator.id].complaints.length > 0 && (
+                              <ul className="mt-1 flex flex-col gap-1">
+                                {correlationLookups[indicator.id].complaints.map((related) => (
+                                  <li key={related.id}>
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenCorrelatedComplaint(related.id)}
+                                      className="font-label text-label-sm text-light-primary hover:underline"
+                                    >
+                                      {related.reference_id || `Complaint ${related.id}`} ·{' '}
+                                      {related.id}
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -551,8 +694,106 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
             </section>
           )}
 
+          {complaint.backendRecord && (
+            <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+              <header className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
+                <h2 className="font-title text-title-md text-light-on-surface">
+                  Explainable Risk Assessment
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleRunRiskAnalysis}
+                  disabled={!riskDomain || riskLoading}
+                  className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary text-white font-label text-label-sm hover:opacity-90 disabled:opacity-50"
+                >
+                  {riskLoading ? 'Running passive checks…' : 'Run passive analysis'}
+                </button>
+              </header>
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                Analysis uses the complaint&apos;s extracted domain and runs only when requested.
+                Results are not saved to the complaint record.
+              </p>
+              {!riskDomain && (
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  No domain indicator is available for analysis.
+                </p>
+              )}
+              {riskError && (
+                <p role="alert" className="font-body text-body-sm text-light-error">
+                  Passive analysis failed: {riskError}
+                </p>
+              )}
+              {riskAssessment ? (
+                <div className="flex flex-col gap-gutter-sm">
+                  <div className="grid grid-cols-2 gap-gutter-sm">
+                    <div className="p-gutter-sm rounded bg-light-surface-container-low">
+                      <p className="font-headline text-headline-md text-light-on-surface tabular-nums">
+                        {riskAssessment.score}
+                      </p>
+                      <p className="font-body text-body-sm text-light-on-surface-variant">
+                        Deterministic weighted score
+                      </p>
+                    </div>
+                    <div className="p-gutter-sm rounded bg-light-surface-container-low">
+                      <p className="font-label text-label-lg text-light-on-surface capitalize">
+                        {riskAssessment.risk_level}
+                      </p>
+                      <p className="font-body text-body-sm text-light-on-surface-variant">
+                        Level · {riskAssessment.confidence} confidence
+                      </p>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="font-label text-label-lg text-light-on-surface">
+                      Score factors
+                    </h3>
+                    {riskAssessment.factors.length === 0 ? (
+                      <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
+                        No risk factors were returned by the passive checks.
+                      </p>
+                    ) : (
+                      <ul className="mt-1 flex flex-col gap-gutter-xs">
+                        {riskAssessment.factors.map((factor) => (
+                          <li
+                            key={factor.factor}
+                            className="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant"
+                          >
+                            <div className="flex items-start justify-between gap-gutter-sm">
+                              <span className="font-label text-label-sm text-light-on-surface">
+                                {factor.label}
+                              </span>
+                              <span className="font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap">
+                                +{factor.weight}
+                              </span>
+                            </div>
+                            <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
+                              {factor.evidence}
+                            </p>
+                            <p className="mt-1 font-mono text-mono-sm text-light-outline break-all">
+                              Factor: {factor.factor}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <p className="border-t border-light-outline-variant pt-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    {riskAssessment.disclaimer}
+                  </p>
+                </div>
+              ) : (
+                !riskError && (
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    Risk is not assessed yet. Run passive analysis to retrieve the deterministic
+                    score and its factor-by-factor evidence.
+                  </p>
+                )
+              )}
+            </section>
+          )}
+
           {/* Risk Visualisation Card */}
-          <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <section className={`bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-md ${complaint.backendRecord ? 'hidden' : ''}`}>
             <header className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <h2 className="font-title text-title-md text-light-on-surface">
                 Weighted Risk Assessment
@@ -653,11 +894,11 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
             </div>
           </section>
 
-          {/* AI Explanation & Evidence References */}
+          {/* Analysis Summary & Evidence References */}
           <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
             <header className="border-b border-light-outline-variant pb-gutter-sm">
               <h2 className="font-title text-title-md text-light-on-surface">
-                AI Forensic Explanation
+                {complaint.backendRecord ? 'Analysis Summary' : 'AI Forensic Explanation'}
               </h2>
             </header>
             <p className="font-body text-body-sm text-light-on-surface text-pretty">

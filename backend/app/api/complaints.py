@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -99,3 +99,61 @@ def get_complaint(complaint_id: int, db: Session = Depends(get_db)):
     if not complaint:
         raise HTTPException(status_code=404, detail="Complaint not found")
     return complaint
+
+
+@router.get("/{complaint_id}/export", response_class=Response)
+def export_complaint(complaint_id: int, db: Session = Depends(get_db)):
+    complaint = db.get(Complaint, complaint_id)
+    if complaint is None:
+        raise HTTPException(status_code=404, detail="Complaint not found")
+
+    indicators = list(db.scalars(
+        select(ExtractedIndicator)
+        .where(ExtractedIndicator.complaint_id == complaint.id)
+        .order_by(ExtractedIndicator.kind, ExtractedIndicator.normalized_value)
+    ))
+    lines = [
+        "Thedal Intelligence - Complaint Annexure",
+        "=" * 48,
+        "",
+        "Complaint record",
+        f"Database ID: {complaint.id}",
+        f"Reference ID: {complaint.reference_id or '[not provided]'}",
+        f"Source file: {complaint.source_filename}",
+        f"Source row: {complaint.source_row_number}",
+        f"Created at: {complaint.created_at.isoformat()}",
+        f"Crime additional information: {complaint.crime_additional_information or '[not provided]'}",
+        f"Suspect details: {complaint.suspect_details or '[not provided]'}",
+        "",
+        "Stored source row (JSON)",
+        complaint.raw_data_json,
+        "",
+        f"Extracted indicators ({len(indicators)})",
+    ]
+    for indicator in indicators:
+        lines.extend([
+            "",
+            f"Kind: {indicator.kind}",
+            f"Value: {indicator.value}",
+            f"Normalized value: {indicator.normalized_value}",
+            f"Source field: {indicator.source_field}",
+            f"Source row: {indicator.source_row_number}",
+            f"Confidence: {indicator.confidence}",
+            f"Context: {indicator.context or '[not available]'}",
+        ])
+
+    lines.extend([
+        "",
+        "Intelligence and risk findings",
+        "No findings are attached: passive intelligence results are collected on request "
+        "and are not persisted with complaint records.",
+        "This export is not a legal finding; human verification is required before action.",
+        "",
+    ])
+    return Response(
+        content="\n".join(lines),
+        media_type="text/plain",
+        headers={
+            "Content-Disposition": f'attachment; filename="complaint-{complaint.id}-annexure.txt"'
+        },
+    )

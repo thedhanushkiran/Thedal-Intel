@@ -44,6 +44,7 @@ export function mapApiComplaint(
 
   const reportedAt = formatReportedAt(complaint.created_at);
   const indicatorSummary = indicators.map((indicator) => ({
+    id: indicator.id,
     kind: indicator.kind,
     value: indicator.value,
     normalizedValue: indicator.normalized_value,
@@ -105,7 +106,7 @@ export function mapApiComplaint(
     paymentRedFlags: [],
     websiteRedFlags: [],
     aiExplanation:
-      'No AI analysis is available. The connected backend currently performs deterministic indicator extraction.',
+      'No AI-generated analysis is available. On-demand passive risk assessment is deterministic and shows its supporting factors below.',
     evidenceRefs: [],
     auditLog: [
       {

@@ -1,6 +1,8 @@
 import {
   ApiComplaint,
+  ApiIntelligenceResult,
   ApiIndicator,
+  CorrelatedComplaint,
   UploadSummary,
 } from '../types/intelligence';
 
@@ -93,6 +95,56 @@ export function listComplaints(): Promise<ApiComplaint[]> {
 export function listIndicators(complaintId?: number): Promise<ApiIndicator[]> {
   const query = complaintId === undefined ? '' : `?complaint_id=${complaintId}`;
   return requestJson<ApiIndicator[]>(`/api/v1/indicators${query}`);
+}
+
+export function getCorrelatedComplaints(
+  indicatorId: number
+): Promise<CorrelatedComplaint[]> {
+  return requestJson<CorrelatedComplaint[]>(
+    `/api/v1/indicators/${indicatorId}/correlated`
+  );
+}
+
+export function getDomainIntelligence(domain: string): Promise<ApiIntelligenceResult> {
+  return requestJson<ApiIntelligenceResult>(
+    `/api/v1/intelligence/${encodeURIComponent(domain)}`
+  );
+}
+
+export async function downloadComplaintExport(complaintId: number): Promise<void> {
+  const path = `/api/v1/complaints/${complaintId}/export`;
+  const response = await fetch(path);
+  if (response.status === 401) {
+    window.dispatchEvent(new Event('thedal:session-expired'));
+  }
+
+  if (!response.ok) {
+    const body = await response.text();
+    let detail = body || response.statusText;
+    try {
+      const parsed: unknown = JSON.parse(body);
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'detail' in parsed &&
+        typeof parsed.detail === 'string'
+      ) {
+        detail = parsed.detail;
+      }
+    } catch {
+      // Keep the response body as the error detail when it is not JSON.
+    }
+    throw new ApiError(`Request failed (${response.status}): ${detail}`, response.status);
+  }
+
+  const objectUrl = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = `complaint-${complaintId}-annexure.txt`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
 }
 
 export function uploadComplaints(file: File): Promise<UploadSummary> {

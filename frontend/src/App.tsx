@@ -22,6 +22,7 @@ import {
 } from './types/intelligence';
 import {
   ApiError,
+  downloadComplaintExport,
   getCurrentUser,
   listComplaints,
   listIndicators,
@@ -82,7 +83,7 @@ const prototypeNoticeBySection: Partial<Record<NavSectionId, string>> = {
   'ncrp-complaints':
     'Prototype — not yet persisted: analyst assignments and verification filters are local-only. Complaint records and extracted indicators are backend-backed in live mode.',
   'investigation-details':
-    'Prototype — not yet persisted: verification decisions, evidence capture, notices, and takedown actions are not saved. Complaint records and extracted indicators are backend-backed in live mode.',
+    'Prototype — not yet persisted: verification decisions, evidence capture, notices, and takedown actions are not saved. Passive risk results are on-demand only; complaint records and extracted indicators are backend-backed in live mode.',
   'domain-intelligence':
     'Prototype — not yet persisted: this dashboard is not connected to the live intelligence API.',
   'website-analysis':
@@ -270,6 +271,26 @@ export default function App() {
     setSelectedComplaintId(id);
     setActiveInvestigationId(id);
     setActiveNav('investigation-details');
+  };
+
+  const handleOpenCorrelatedComplaint = (complaintId: number) => {
+    const related = complaints.find(
+      (complaint) => complaint.backendRecord?.id === complaintId
+    );
+    if (!related) {
+      showToast(`Complaint ${complaintId} is not in the currently loaded case list.`);
+      return;
+    }
+    handleInspectComplaint(related.id);
+  };
+
+  const handleExportComplaint = async (complaintId: number) => {
+    try {
+      await downloadComplaintExport(complaintId);
+      showToast('Complaint annexure downloaded.');
+    } catch (error) {
+      showToast(`Complaint export failed: ${getErrorMessage(error)}`);
+    }
   };
 
   const handleOpenVerificationQueue = () => {
@@ -633,12 +654,15 @@ export default function App() {
 
       {activeNav === 'investigation-details' && activeInvestigation && (
         <InvestigationDetailsScreen
+          key={activeInvestigation.backendRecord?.id ?? activeInvestigation.id}
           complaint={activeInvestigation}
           onBackToQueue={() => setActiveNav('ncrp-complaints')}
           onDraftSec91={() => setSec91ModalOpen(true)}
           onRequestTakedown={() => setTakedownModalOpen(true)}
           onViewEvidence={(evd) => setActiveEvidence(evd)}
           onRecordDecision={handleRecordDecision}
+          onOpenCorrelatedComplaint={handleOpenCorrelatedComplaint}
+          onExportComplaint={handleExportComplaint}
           fraudCategories={FRAUD_CATEGORIES.filter((category) => category !== 'All Fraud Categories')}
         />
       )}

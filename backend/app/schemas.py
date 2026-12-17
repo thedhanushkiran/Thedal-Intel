@@ -79,6 +79,13 @@ class ComplaintOut(BaseModel):
     created_at: datetime
 
 
+class CorrelatedComplaintOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    reference_id: str | None
+
+
 class UploadSummary(BaseModel):
     filename: str
     imported_rows: int

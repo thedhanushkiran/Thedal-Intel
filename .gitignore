@@ -10,5 +10,6 @@ __pycache__/
 .ruff_cache/
 .env
 data/evidence/
+/backend/data/openphish_seed.csv
 node_modules/
 dist/

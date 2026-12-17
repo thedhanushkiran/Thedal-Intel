@@ -129,6 +129,7 @@ export interface ComplaintInvestigation {
     crimeAdditionalInformation: string | null;
     suspectDetails: string | null;
     indicators: {
+      id: number;
       kind: string;
       value: string;
       normalizedValue: string;
@@ -162,6 +163,32 @@ export interface ApiIndicator {
   extraction_method: string;
   confidence: string;
   created_at: string;
+}
+
+export interface CorrelatedComplaint {
+  id: number;
+  reference_id: string | null;
+}
+
+export interface ApiRiskFactor {
+  factor: string;
+  label: string;
+  weight: number;
+  evidence: string;
+}
+
+export interface ApiRiskAssessment {
+  domain: string;
+  risk_level: string;
+  score: number;
+  factors: ApiRiskFactor[];
+  confidence: string;
+  assessed_at: string;
+  disclaimer: string;
+}
+
+export interface ApiIntelligenceResult {
+  risk_assessment: ApiRiskAssessment | null;
 }
 
 export interface UploadSummary {
