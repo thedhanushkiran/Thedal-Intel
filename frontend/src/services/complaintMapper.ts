@@ -76,7 +76,7 @@ export function mapApiComplaint(
     websiteFlagsCount: 0,
     paymentRisk: 0,
     paymentFlagsCount: 0,
-    verificationStatus: 'Awaiting Verification',
+    verificationStatus: 'Not recorded',
     assignedAnalyst: 'Unassigned',
     blacklistHitsSummary: 'Not checked',
     screenshotUrl: '',

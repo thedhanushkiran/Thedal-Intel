@@ -346,7 +346,7 @@ export const ShellLayout: React.FC<ShellLayoutProps> = ({
 
             <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap shrink-0">
               <Icon name="check_circle" className="text-[14px]" />
-              <span>NCRP Sync: Active</span>
+              <span>Session Active</span>
             </div>
 
             <div className="relative" ref={notifRef}>

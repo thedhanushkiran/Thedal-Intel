@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { FRAUD_CATEGORIES } from '../data/cyberData';
 import {
   ComplaintInvestigation,
   DecisionType,
@@ -22,6 +21,7 @@ interface InvestigationDetailsScreenProps {
     remarks: string;
     attachedEvidence: string;
   }) => void;
+  fraudCategories: string[];
 }
 
 export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProps> = ({
@@ -31,6 +31,7 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
   onRequestTakedown,
   onViewEvidence,
   onRecordDecision,
+  fraudCategories,
 }) => {
   const [decision, setDecision] = useState<DecisionType>('accept');
   const [modifiedCategory, setModifiedCategory] = useState<string>(complaint.classification);
@@ -86,7 +87,9 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
       : 'bg-success-container text-on-success-container';
 
   const statusTextColor =
-    complaint.verificationStatus === 'Awaiting Verification'
+    complaint.verificationStatus === 'Not recorded'
+      ? 'text-light-on-surface-variant'
+      : complaint.verificationStatus === 'Awaiting Verification'
       ? 'text-warning'
       : complaint.verificationStatus === 'Verified Benign'
       ? 'text-success'
@@ -383,14 +386,22 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
               </h2>
               <span
                 className={`font-label text-label-sm ${
-                  matchedCount > 0 ? 'text-light-error' : 'text-success'
+                  complaint.backendRecord
+                    ? 'text-light-on-surface-variant'
+                    : matchedCount > 0
+                    ? 'text-light-error'
+                    : 'text-success'
                 }`}
               >
-                {matchedCount} Confirmed Matches
+                {complaint.backendRecord ? 'Not checked' : `${matchedCount} Confirmed Matches`}
               </span>
             </header>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
-              {complaint.blacklistChecks.map((hit) => (
+              {complaint.blacklistChecks.length === 0 ? (
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  No blacklist check results are available for this complaint.
+                </p>
+              ) : complaint.blacklistChecks.map((hit) => (
                 <div
                   key={hit.source}
                   className={`p-gutter-sm rounded ${
@@ -746,7 +757,7 @@ export const InvestigationDetailsScreen: React.FC<InvestigationDetailsScreenProp
                     onChange={(e) => setModifiedCategory(e.target.value)}
                     className="mt-1 w-full rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface"
                   >
-                    {FRAUD_CATEGORIES.filter((c) => c !== 'All Fraud Categories').map((cat) => (
+                    {fraudCategories.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>

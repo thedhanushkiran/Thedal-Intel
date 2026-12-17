@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ANALYST_ROSTER,
+  FRAUD_CATEGORIES,
   INITIAL_ACTIVITY_FEED,
   INITIAL_COMPLAINTS,
   INITIAL_ISSUED_ACTIONS,
@@ -74,17 +76,44 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Unknown error';
 }
 
+const prototypeNoticeBySection: Partial<Record<NavSectionId, string>> = {
+  overview:
+    'Prototype — not yet persisted: analyst activity, risk scoring, verification actions, alerts, and daily brief exports are not saved. Complaint and indicator rows are API-backed in live mode.',
+  'ncrp-complaints':
+    'Prototype — not yet persisted: analyst assignments and verification filters are local-only. Complaint records and extracted indicators are backend-backed in live mode.',
+  'investigation-details':
+    'Prototype — not yet persisted: verification decisions, evidence capture, notices, and takedown actions are not saved. Complaint records and extracted indicators are backend-backed in live mode.',
+  'domain-intelligence':
+    'Prototype — not yet persisted: this dashboard is not connected to the live intelligence API.',
+  'website-analysis':
+    'Prototype — not yet persisted: website captures and analysis are not connected to the live intelligence API.',
+  'payment-intelligence':
+    'Prototype — not yet persisted: payment risk and mule-account results are not connected to live analysis.',
+  'risk-assessment':
+    'Prototype — not yet persisted: risk scores are not returned by the current complaint API.',
+  'infrastructure-correlation':
+    'Prototype — not yet persisted: infrastructure correlation is not connected to live analysis.',
+  'evidence-vault':
+    'Prototype — not yet persisted: evidence capture and archival are not connected to this dashboard.',
+  'human-verification':
+    'Prototype — not yet persisted: verification decisions are not saved by the current API.',
+  'monitoring-alerts':
+    'Prototype — not yet persisted: monitoring feeds, alerts, and acknowledgements are not saved by the backend.',
+  'reports-notices':
+    'Prototype — not yet persisted: notice and takedown actions are not dispatched or saved by the backend.',
+};
+
 export default function App() {
   const [authStatus, setAuthStatus] = useState<'loading' | 'signed-out' | 'signed-in'>('loading');
   const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState<NavSectionId>('overview');
-  const [complaints, setComplaints] = useState<ComplaintInvestigation[]>(INITIAL_COMPLAINTS);
+  const [complaints, setComplaints] = useState<ComplaintInvestigation[]>([]);
   const [backendMessage, setBackendMessage] = useState('Connecting to the complaint API…');
+  const [demoMode, setDemoMode] = useState(false);
   const loadVersion = useRef(0);
-  const [selectedComplaintId, setSelectedComplaintId] = useState<string>('NCRP-2026-TN-084912');
-  const [activeInvestigationId, setActiveInvestigationId] =
-    useState<string>('NCRP-2026-TN-084912');
+  const [selectedComplaintId, setSelectedComplaintId] = useState('');
+  const [activeInvestigationId, setActiveInvestigationId] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [jurisdiction, setJurisdiction] = useState<JurisdictionUnit>('All Tamil Nadu Units');
@@ -93,10 +122,9 @@ export default function App() {
   const [queueInitialTab, setQueueInitialTab] = useState<QueueFilterTab>('all');
   const [queueInitialCategory, setQueueInitialCategory] = useState<string>('All Fraud Categories');
 
-  const [activityFeed, setActivityFeed] = useState<ActivityFeedItem[]>(INITIAL_ACTIVITY_FEED);
-  const [notifications, setNotifications] = useState<SystemNotification[]>(INITIAL_NOTIFICATIONS);
-  const [issuedActions, setIssuedActions] =
-    useState<IssuedActionRecord[]>(INITIAL_ISSUED_ACTIONS);
+  const [activityFeed, setActivityFeed] = useState<ActivityFeedItem[]>([]);
+  const [notifications, setNotifications] = useState<SystemNotification[]>([]);
+  const [issuedActions, setIssuedActions] = useState<IssuedActionRecord[]>([]);
 
   // Modals & toast
   const [sec91ModalOpen, setSec91ModalOpen] = useState(false);
@@ -105,17 +133,36 @@ export default function App() {
   const [activeEvidence, setActiveEvidence] = useState<EvidenceArtifact | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const applyBackendRecords = (records: ComplaintInvestigation[]) => {
+    setDemoMode(false);
+    setComplaints(records);
+    setSelectedComplaintId(records[0]?.id ?? '');
+    setActiveInvestigationId(records[0]?.id ?? '');
+    setTimeframe('All Time');
+    setActivityFeed([]);
+    setNotifications([]);
+    setIssuedActions([]);
+    setBackendMessage(
+      records.length > 0
+        ? `Connected; showing ${records.length} saved complaint(s). Analyst decisions, assignments, risk, and enforcement workflows are prototype-only.`
+        : 'Connected; no saved complaints yet. Import a complaint batch or explicitly load demo data.'
+    );
+  };
+
   const clearAuthenticatedState = () => {
+    loadVersion.current += 1;
     setCurrentUser(null);
     setAuthError(null);
     setAuthStatus('signed-out');
     setActiveNav('overview');
-    setComplaints(INITIAL_COMPLAINTS);
-    setSelectedComplaintId('NCRP-2026-TN-084912');
-    setActiveInvestigationId('NCRP-2026-TN-084912');
-    setActivityFeed(INITIAL_ACTIVITY_FEED);
-    setNotifications(INITIAL_NOTIFICATIONS);
-    setIssuedActions(INITIAL_ISSUED_ACTIONS);
+    setDemoMode(false);
+    setComplaints([]);
+    setSelectedComplaintId('');
+    setActiveInvestigationId('');
+    setActivityFeed([]);
+    setNotifications([]);
+    setIssuedActions([]);
+    setBackendMessage('Signed out.');
   };
 
   useEffect(() => {
@@ -151,26 +198,19 @@ export default function App() {
     loadBackendComplaints()
       .then((records) => {
         if (!active || version !== loadVersion.current) return;
-        if (records.length === 0) {
-          setComplaints(INITIAL_COMPLAINTS);
-          setBackendMessage('Connected; no stored complaints yet. Showing sample dashboard data.');
-          return;
-        }
-        setComplaints(records);
-        setSelectedComplaintId(records[0].id);
-        setActiveInvestigationId(records[0].id);
-        setTimeframe('All Time');
-        setActivityFeed([]);
-        setNotifications([]);
-        setIssuedActions([]);
-        setBackendMessage(
-          `Connected; showing ${records.length} saved complaint(s). Assignments, verification, risk, and enforcement workflows are prototype-only.`
-        );
+        applyBackendRecords(records);
       })
       .catch((error: unknown) => {
         if (active && version === loadVersion.current) {
+          setDemoMode(false);
+          setComplaints([]);
+          setSelectedComplaintId('');
+          setActiveInvestigationId('');
+          setActivityFeed([]);
+          setNotifications([]);
+          setIssuedActions([]);
           setBackendMessage(
-            `Backend unavailable; showing sample data. ${getErrorMessage(error)}`
+            `Unable to load saved complaints. Demo data is available only when selected. ${getErrorMessage(error)}`
           );
         }
       });
@@ -179,6 +219,39 @@ export default function App() {
       active = false;
     };
   }, [authStatus]);
+
+  const handleLoadDemoData = () => {
+    loadVersion.current += 1;
+    setDemoMode(true);
+    setComplaints(INITIAL_COMPLAINTS);
+    setSelectedComplaintId(INITIAL_COMPLAINTS[0]?.id ?? '');
+    setActiveInvestigationId(INITIAL_COMPLAINTS[0]?.id ?? '');
+    setActivityFeed(INITIAL_ACTIVITY_FEED);
+    setNotifications(INITIAL_NOTIFICATIONS);
+    setIssuedActions(INITIAL_ISSUED_ACTIONS);
+    setBackendMessage(
+      'Demo mode: fictional sample records are displayed and are not stored in the backend.'
+    );
+  };
+
+  const handleReturnToBackendData = async () => {
+    const version = ++loadVersion.current;
+    setDemoMode(false);
+    setBackendMessage('Loading saved complaints and indicators…');
+    try {
+      const records = await loadBackendComplaints();
+      if (version === loadVersion.current) applyBackendRecords(records);
+    } catch (error) {
+      if (version !== loadVersion.current) return;
+      setComplaints([]);
+      setSelectedComplaintId('');
+      setActiveInvestigationId('');
+      setActivityFeed([]);
+      setNotifications([]);
+      setIssuedActions([]);
+      setBackendMessage(`Unable to load saved complaints: ${getErrorMessage(error)}`);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -200,7 +273,7 @@ export default function App() {
   };
 
   const handleOpenVerificationQueue = () => {
-    setQueueInitialTab('awaiting');
+    setQueueInitialTab(demoMode ? 'awaiting' : 'all');
     setQueueInitialCategory('All Fraud Categories');
     setActiveNav('ncrp-complaints');
   };
@@ -373,25 +446,12 @@ export default function App() {
   const handleImportBatch = async (file: File): Promise<UploadSummary> => {
     const summary = await uploadComplaints(file);
     loadVersion.current += 1;
+    setDemoMode(false);
     setImportModalOpen(false);
 
     try {
       const records = await loadBackendComplaints();
-      if (records.length > 0) {
-        setComplaints(records);
-        setSelectedComplaintId(records[0].id);
-        setActiveInvestigationId(records[0].id);
-        setTimeframe('All Time');
-        setActivityFeed([]);
-        setNotifications([]);
-        setIssuedActions([]);
-        setBackendMessage(
-          `Connected; showing ${records.length} saved complaint(s). Assignments, verification, risk, and enforcement workflows are prototype-only.`
-        );
-      } else {
-        setComplaints(INITIAL_COMPLAINTS);
-        setBackendMessage('Connected; no stored complaints. Showing sample dashboard data.');
-      }
+      applyBackendRecords(records);
     } catch (error) {
       const importedRecords = summary.complaints.map((complaint) =>
         mapApiComplaint(complaint, [])
@@ -401,6 +461,9 @@ export default function App() {
         setSelectedComplaintId(importedRecords[0].id);
         setActiveInvestigationId(importedRecords[0].id);
       }
+      setActivityFeed([]);
+      setNotifications([]);
+      setIssuedActions([]);
       setBackendMessage(
         `Upload succeeded, but refreshing saved complaints failed: ${getErrorMessage(error)}`
       );
@@ -505,10 +568,36 @@ export default function App() {
       <div
         role="status"
         aria-live="polite"
-        className="mx-gutter-md mt-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant"
+        className="mx-gutter-md mt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant"
       >
-        {backendMessage}
+        <span>{backendMessage}</span>
+        {demoMode ? (
+          <button
+            type="button"
+            onClick={() => void handleReturnToBackendData()}
+            className="font-label text-label-sm text-light-primary hover:underline"
+          >
+            Return to saved data
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleLoadDemoData}
+            className="font-label text-label-sm text-light-primary hover:underline"
+          >
+            Load demo seed data
+          </button>
+        )}
       </div>
+      {prototypeNoticeBySection[activeNav] && (
+        <div
+          role="note"
+          className="mx-gutter-md rounded border border-warning bg-warning-container px-gutter-md py-gutter-sm font-body text-body-sm text-on-warning-container"
+        >
+          {prototypeNoticeBySection[activeNav]}
+          {demoMode && ' Demo records are fictional seed data and are not saved to the backend.'}
+        </div>
+      )}
       {activeNav === 'overview' && (
         <OverviewScreen
           complaints={complaints}
@@ -516,6 +605,7 @@ export default function App() {
           searchQuery={searchQuery}
           jurisdiction={jurisdiction}
           timeframe={timeframe}
+          isDemoData={demoMode}
           onInspectComplaint={handleInspectComplaint}
           onOpenVerificationQueue={handleOpenVerificationQueue}
           onExportDailyBrief={handleExportDailyBrief}
@@ -534,6 +624,8 @@ export default function App() {
           onOpenDossier={handleInspectComplaint}
           onAssignAnalyst={handleAssignAnalyst}
           onOpenImportModal={() => setImportModalOpen(true)}
+          isDemoData={demoMode}
+          analystOptions={demoMode ? ANALYST_ROSTER : undefined}
           initialTab={queueInitialTab}
           initialCategory={queueInitialCategory}
         />
@@ -547,6 +639,7 @@ export default function App() {
           onRequestTakedown={() => setTakedownModalOpen(true)}
           onViewEvidence={(evd) => setActiveEvidence(evd)}
           onRecordDecision={handleRecordDecision}
+          fraudCategories={FRAUD_CATEGORIES.filter((category) => category !== 'All Fraud Categories')}
         />
       )}
 

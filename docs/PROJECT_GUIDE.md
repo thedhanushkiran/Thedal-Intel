@@ -72,7 +72,7 @@ The password minimum is 12 characters. The bootstrap flow prompts locally, so do
 2. The backend enforces a 10 MB limit, reads the first spreadsheet sheet when applicable, normalizes known column aliases, and rejects empty or unusable rows.
 3. Valid complaint fields and the original row are stored in SQLite.
 4. URLs, domains, email addresses, phone numbers, UPI IDs, social identifiers, and cryptocurrency-like values are extracted deterministically and stored with their source field, row, and context.
-5. The frontend fetches complaints and indicators, maps them into dashboard records, and displays saved cases.
+5. After sign-in, the frontend fetches complaints and indicators, maps them into dashboard records, and displays saved cases. An empty API response stays empty, and API errors are shown instead of silently substituting sample complaints. Reviewers can explicitly load fictional demo seed data from the dashboard; demo mode is visibly labeled and is never written to the backend.
 
 ## Important source locations
 
@@ -138,4 +138,4 @@ The CI workflow runs the backend tests and frontend type-check/build on pushes t
 
 ## Current product boundary
 
-Complaints, extracted indicators, and user accounts are stored by the backend. Several investigation screens and workflows—including analyst decisions, assignments, risk presentation, evidence capture, notices, and takedown actions—remain prototype-only and are not persisted. Intelligence results are collected on request; they are not saved as case records by the current API.
+Complaints, extracted indicators, and user accounts are stored by the backend. Several investigation screens and workflows—including analyst decisions, assignments, risk presentation, evidence capture, notices, monitoring alerts, and takedown actions—remain prototype-only and are not persisted. The active dashboard labels those screens and actions as prototypes. Intelligence results are collected on request; they are not saved as case records by the current API.

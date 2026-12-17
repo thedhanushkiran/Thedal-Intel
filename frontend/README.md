@@ -17,7 +17,9 @@ npm run dev
 
 Open <http://localhost:3000>. The development server proxies `/api` requests to the backend. Set `API_PROXY_TARGET` to use a different backend URL.
 
-The complaint queue uses stored backend records when available. With no saved records or no backend connection, the dashboard displays clearly identified sample data. Analyst decisions, assignment, risk assessment, evidence capture, notices, and takedown workflows remain prototype-only and are not saved to the backend.
+After sign-in, the dashboard loads complaints and extracted indicators from the backend API. An empty response stays empty, and API errors are displayed rather than silently replaced with sample data. Use **Load demo seed data** to explicitly view fictional sample records; demo mode is labeled and remains local to the browser. **Return to saved data** reloads the backend records.
+
+Analyst decisions, assignment, risk assessment, evidence capture, notices, monitoring alerts, and takedown workflows remain prototype-only and are not saved or dispatched by the backend. The dashboard labels these features accordingly. Cross-complaint indicator correlation is not implemented yet.
 
 The Tamil Nadu Cyber Crime Wing logo asset is sourced from its [verified official account](https://x.com/tncybercrimeoff).
 

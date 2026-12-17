@@ -15,6 +15,7 @@ export type NavSectionId =
   | 'settings';
 
 export type VerificationStatus =
+  | 'Not recorded'
   | 'Awaiting Verification'
   | 'Blacklist Confirmed'
   | 'Further Examination'

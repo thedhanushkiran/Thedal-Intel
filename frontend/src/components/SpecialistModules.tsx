@@ -43,6 +43,21 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
   );
 
   if (section === 'indicator-explorer') {
+    const indicatorRows = filtered.flatMap((c) =>
+      c.backendRecord
+        ? c.backendRecord.indicators.map((indicator, index) => ({
+            key: `${c.id}-${indicator.kind}-${indicator.normalizedValue}-${index}`,
+            val: indicator.value,
+            type: indicator.kind,
+            meta: `${indicator.sourceField}, row ${indicator.sourceRowNumber}`,
+            cid: c.id,
+          }))
+        : [
+            { key: `${c.id}-dom`, val: c.primaryDomain, type: 'Domain', meta: c.whois.registrar, cid: c.id },
+            { key: `${c.id}-vpa`, val: c.vpa, type: 'Payment VPA', meta: c.paymentMethods[0] || 'UPI', cid: c.id },
+            { key: `${c.id}-ip`, val: c.resolvedIp, type: 'IPv4 Origin', meta: `${c.asn} (${c.originCountry})`, cid: c.id },
+          ]
+    );
     return (
       <>
         <div>
@@ -50,7 +65,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Indicator Explorer
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Unified search and correlation across extracted URLs, domains, IPv4 origins, VPAs, and SHA-256 hashes.
+            Browse indicators extracted from saved complaint rows. Cross-complaint correlation is not available yet.
           </p>
         </div>
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
@@ -76,21 +91,13 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-light-outline-variant">
-                {filtered.flatMap((c) =>
-                  c.backendRecord
-                    ? c.backendRecord.indicators.map((indicator, index) => ({
-                        key: `${c.id}-${indicator.kind}-${indicator.normalizedValue}-${index}`,
-                        val: indicator.value,
-                        type: indicator.kind,
-                        meta: `${indicator.sourceField}, row ${indicator.sourceRowNumber}`,
-                        cid: c.id,
-                      }))
-                    : [
-                        { key: `${c.id}-dom`, val: c.primaryDomain, type: 'Domain', meta: c.whois.registrar, cid: c.id },
-                        { key: `${c.id}-vpa`, val: c.vpa, type: 'Payment VPA', meta: c.paymentMethods[0] || 'UPI', cid: c.id },
-                        { key: `${c.id}-ip`, val: c.resolvedIp, type: 'IPv4 Origin', meta: `${c.asn} (${c.originCountry})`, cid: c.id },
-                      ]
-                ).map((row) => (
+                {indicatorRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-gutter-md py-8 text-center font-body text-body-sm text-light-on-surface-variant">
+                      No extracted indicators are available for the current complaint records.
+                    </td>
+                  </tr>
+                ) : indicatorRows.map((row) => (
                   <tr key={row.key} className="hover:bg-light-surface-container-low">
                     <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-primary">
                       {row.val}
@@ -131,7 +138,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Domain Intelligence &amp; WHOIS Telemetry
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Newly registered lookalike domains, registrar abuse profiles, and NCRP complaint density.
+            Prototype view; domain registration and abuse-profile data are not connected.
           </p>
         </div>
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
@@ -190,7 +197,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Automated Website Capture &amp; DOM Analysis
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Headless browser captures, redirect chains, and credential/UPI PIN harvesting detections.
+            Prototype view; no website capture or analysis service is connected.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
@@ -248,7 +255,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Payment &amp; Mule VPA Intelligence
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            UPI Collect handles, QR intents, and RBI Mule Registry correlations across Tamil Nadu complaints.
+            Prototype view; no payment-risk or mule-registry service is connected.
           </p>
         </div>
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
@@ -273,7 +280,9 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                     <td className={`px-gutter-md py-gutter-sm font-label text-label-lg tabular-nums ${c.backendRecord ? 'text-light-on-surface-variant' : riskScoreColorClass(c.paymentRisk)}`}>
                       {c.backendRecord ? 'Not assessed' : `${c.paymentRisk}%`}
                     </td>
-                    <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-light-error">{c.blacklistHitsSummary}</td>
+                    <td className={`px-gutter-md py-gutter-sm font-body text-body-sm ${c.backendRecord ? 'text-light-on-surface-variant' : 'text-light-error'}`}>
+                      {c.blacklistHitsSummary}
+                    </td>
                     <td className="px-gutter-md py-gutter-sm text-right">
                       <button
                         type="button"
@@ -301,7 +310,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Weighted Risk Scoring Telemetry
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Composite website, payment, WHOIS age, and blacklist scoring across active investigations.
+            Prototype view; the complaint API does not provide risk scores or a score breakdown.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
@@ -363,7 +372,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Infrastructure &amp; Cluster Correlation
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Shared hosting origins, bulletproof ASNs, and multi-domain VPA funnels linked across Tamil Nadu districts.
+            Prototype view; live infrastructure correlation is not connected.
           </p>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
@@ -424,7 +433,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Forensic Evidence Vault
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Tamper-evident SHA-256 hashed captures, HAR traces, UPI intent payloads, and APK manifests.
+            Prototype evidence list; capture and archival services are not connected.
           </p>
         </div>
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
@@ -478,7 +487,7 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Human Verification Queue ({pending.length})
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Complaints awaiting authorized human review. Backend-imported records have not been AI-classified or assessed for risk.
+            Prototype review queue. Backend records do not include persisted verification decisions or risk assessments.
           </p>
         </div>
         <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
@@ -497,7 +506,9 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
                 {pending.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-gutter-md py-8 text-center font-body text-body-sm text-light-on-surface-variant">
-                      All investigations in the current filter have been verified.
+                      {filtered.some((complaint) => complaint.backendRecord)
+                        ? 'Verification status is not stored for these complaint records.'
+                        : 'No sample complaints are awaiting verification.'}
                     </td>
                   </tr>
                 ) : (
@@ -539,11 +550,15 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Monitoring &amp; Watchlist Alerts
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Real-time I4C, CERT-In, RBI Mule VPA, and infrastructure expansion triggers.
+            Prototype view; no monitoring feeds are connected.
           </p>
         </div>
         <div className="flex flex-col gap-gutter-sm">
-          {notifications.map((n) => (
+          {notifications.length === 0 ? (
+            <p className="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md font-body text-body-sm text-light-on-surface-variant">
+              No persisted monitoring feed is connected.
+            </p>
+          ) : notifications.map((n) => (
             <article
               key={n.id}
               className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md"
@@ -602,11 +617,15 @@ export const SpecialistModules: React.FC<SpecialistModulesProps> = ({
             Issued Section 91 Notices &amp; Takedown Logs
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Statutory notices dispatched to banks, NPCI, CERT-In, and domain registrars.
+            Prototype log; notices and takedown requests are not dispatched or persisted.
           </p>
         </div>
         <div className="flex flex-col gap-gutter-md">
-          {issuedActions.map((act) => (
+          {issuedActions.length === 0 ? (
+            <p className="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md font-body text-body-sm text-light-on-surface-variant">
+              No notices or takedown actions are persisted by the current API.
+            </p>
+          ) : issuedActions.map((act) => (
             <article
               key={act.id}
               className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm"

@@ -14,6 +14,7 @@ interface OverviewScreenProps {
   searchQuery: string;
   jurisdiction: JurisdictionUnit;
   timeframe: TimeframeOption;
+  isDemoData: boolean;
   onInspectComplaint: (id: string) => void;
   onOpenVerificationQueue: () => void;
   onExportDailyBrief: () => void;
@@ -28,6 +29,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   searchQuery,
   jurisdiction,
   timeframe,
+  isDemoData,
   onInspectComplaint,
   onOpenVerificationQueue,
   onExportDailyBrief,
@@ -36,6 +38,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   const [queueTab, setQueueTab] = useState<QueueTab>('all');
   const [page, setPage] = useState(1);
   const pageSize = 6;
+
+  React.useEffect(() => {
+    setQueueTab('all');
+    setPage(1);
+  }, [isDemoData]);
 
   // Base filtered by jurisdiction, timeframe, and top search bar
   const scopedComplaints = useMemo(() => {
@@ -69,19 +76,15 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     });
   }, [complaints, jurisdiction, timeframe, searchQuery]);
 
-  const awaitingCountLive = useMemo(
-    () => complaints.filter((c) => c.verificationStatus === 'Awaiting Verification').length,
-    [complaints]
-  );
   const isLiveData = complaints.some((complaint) => complaint.backendRecord);
   const uniqueDomains = new Set(
     scopedComplaints
-      .filter((complaint) => complaint.backendRecord && complaint.primaryDomain !== 'Not identified')
+      .filter((complaint) => complaint.primaryDomain !== 'Not identified')
       .map((complaint) => complaint.primaryDomain)
   ).size;
   const repeatedDomainCount = Array.from(
     scopedComplaints.reduce((counts, complaint) => {
-      if (complaint.backendRecord && complaint.primaryDomain !== 'Not identified') {
+      if (complaint.primaryDomain !== 'Not identified') {
         counts.set(complaint.primaryDomain, (counts.get(complaint.primaryDomain) ?? 0) + 1);
       }
       return counts;
@@ -91,42 +94,20 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
     (complaint) => complaint.timeframeBucket === 'Last 24 Hours'
   ).length;
 
-  // Display baseline operational metrics scaled realistically when global filters are default vs narrowed
-  const isDefaultScope =
-    jurisdiction === 'All Tamil Nadu Units' &&
-    timeframe === 'Last 24 Hours' &&
-    !searchQuery.trim();
-
-  const totalProcessedDisplay = isLiveData
-    ? scopedComplaints.length.toLocaleString('en-IN')
-    : isDefaultScope
-    ? (14892 + (complaints.length - 10)).toLocaleString('en-IN')
-    : (scopedComplaints.length * 142).toLocaleString('en-IN');
-
-  const extractedIndicatorsDisplay = isLiveData
-    ? scopedComplaints
-        .reduce((total, complaint) => total + (complaint.backendRecord?.indicators.length ?? 0), 0)
-        .toLocaleString('en-IN')
-    : isDefaultScope
-    ? '48,210'
-    : (scopedComplaints.length * 18).toLocaleString('en-IN');
-
+  const totalProcessedDisplay = scopedComplaints.length.toLocaleString('en-IN');
+  const extractedIndicatorsDisplay = scopedComplaints
+    .reduce((total, complaint) => total + (complaint.backendRecord?.indicators.length ?? 0), 0)
+    .toLocaleString('en-IN');
   const highRiskCount = isLiveData
     ? 'Not assessed'
-    : isDefaultScope
-    ? 142 + complaints.filter((c) => c.riskScore >= 75).length - 9
-    : scopedComplaints.filter((c) => c.riskScore >= 75).length;
-
+    : isDemoData
+    ? scopedComplaints.filter((complaint) => complaint.riskScore >= 75).length
+    : 0;
   const awaitingHeaderBadge = isLiveData
-    ? scopedComplaints.filter((c) => c.verificationStatus === 'Awaiting Verification').length
-    : isDefaultScope
-    ? 18 + (awaitingCountLive - 4)
+    ? 'Not tracked'
     : scopedComplaints.filter((c) => c.verificationStatus === 'Awaiting Verification').length;
-
   const blacklistedTabCount = isLiveData
     ? 'Not checked'
-    : isDefaultScope
-    ? 64
     : scopedComplaints.filter(
         (c) =>
           c.verificationStatus === 'Blacklist Confirmed' ||
@@ -155,12 +136,23 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   const safePage = Math.min(page, totalPages);
   const paginatedRows = tableRows.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const threatBreakdown = [
-    { label: 'Fake Investment & Trading', categoryKey: 'Fake Investment Portal', pct: 38, count: 54, barClass: 'bg-light-primary' },
-    { label: 'Utility & Govt KYC Phishing', categoryKey: 'Utility KYC Phishing', pct: 29, count: 41, barClass: 'bg-light-error' },
-    { label: 'Task & Recruitment Scams', categoryKey: 'Recruitment Fee Scam', pct: 20, count: 28, barClass: 'bg-warning' },
-    { label: 'Predatory Loan APKs', categoryKey: 'Predatory Loan APK', pct: 13, count: 19, barClass: 'bg-info' },
-  ];
+  const threatBreakdown = Array.from(
+    scopedComplaints.reduce((counts, complaint) => {
+      if (!complaint.backendRecord && complaint.classification !== 'Unclassified') {
+        counts.set(
+          complaint.classification,
+          (counts.get(complaint.classification) ?? 0) + 1
+        );
+      }
+      return counts;
+    }, new Map<string, number>())
+  ).map(([categoryKey, count], index) => ({
+    label: categoryKey,
+    categoryKey,
+    count,
+    pct: scopedComplaints.length === 0 ? 0 : Math.round((count / scopedComplaints.length) * 100),
+    barClass: ['bg-light-primary', 'bg-light-error', 'bg-warning', 'bg-info'][index % 4],
+  }));
 
   const toneClass = (tone: ActivityFeedItem['tone']) => {
     if (tone === 'error') return 'text-light-error';
@@ -178,9 +170,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
             Cyber Intelligence Overview
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            {isLiveData
-              ? 'Stored complaints and deterministic indicators from the backend API.'
-              : 'Automated NCRP complaint triage, domain correlation, and payment risk telemetry across Tamil Nadu.'}
+            {isDemoData
+              ? 'Fictional seed records for demonstration only.'
+              : 'Saved complaints and extracted indicators from the backend API.'}
           </p>
         </div>
         <div className="flex items-center gap-gutter-sm">
@@ -198,7 +190,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap shrink-0"
           >
             <Icon name="fact_check" className="text-[18px]" />
-            <span>Open Verification Queue ({awaitingHeaderBadge})</span>
+            <span>
+              {isDemoData
+                ? `Open Verification Queue (${awaitingHeaderBadge})`
+                : 'Open Complaint Queue'}
+            </span>
           </button>
         </div>
       </div>
@@ -211,7 +207,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
           <header className="flex items-center justify-between gap-gutter-xs">
             <h2 className="font-label text-label-sm text-light-on-surface-variant">
-              Total Complaints Processed
+              Complaints in Current View
             </h2>
             <Icon name="assignment_turned_in" className="text-[18px] text-light-primary shrink-0" />
           </header>
@@ -220,7 +216,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {totalProcessedDisplay}
             </p>
             <p className="font-body text-body-sm text-success tabular-nums">
-              {isLiveData ? `+${recentIngestionCount} ingested in last 24h` : '+312 ingested in last 24h'}
+              {recentIngestionCount} ingested in the last 24 hours
             </p>
           </div>
         </article>
@@ -237,9 +233,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {extractedIndicatorsDisplay}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {isLiveData
-                ? 'Deterministically extracted from complaint rows'
-                : 'URLs, IPs, VPAs &amp; APK hashes'}
+              {isDemoData
+                ? 'Indicator details are not part of the demo seed'
+                : 'Deterministically extracted from complaint rows'}
             </p>
           </div>
         </article>
@@ -256,7 +252,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {highRiskCount}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {isLiveData ? 'Risk assessment not connected' : 'Weighted risk score ≥ 75'}
+              {isLiveData
+                ? 'Risk assessment not available from the complaint API'
+                : isDemoData
+                ? 'Fictional demo scores'
+                : 'No saved complaint data'}
             </p>
           </div>
         </article>
@@ -264,7 +264,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
           <header className="flex items-center justify-between gap-gutter-xs">
             <h2 className="font-label text-label-sm text-light-on-surface-variant">
-              Websites Awaiting Verification
+              Verification Status
             </h2>
             <Icon name="pending_actions" className="text-[18px] text-warning shrink-0" />
           </header>
@@ -273,7 +273,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               {awaitingHeaderBadge}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {isLiveData ? 'Review SLA not available' : 'Median review SLA: 22 mins'}
+              {isLiveData
+                ? 'Verification status is not stored'
+                : isDemoData
+                ? 'Fictional demo statuses'
+                : 'No saved complaint data'}
             </p>
           </div>
         </article>
@@ -290,10 +294,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               Unique Domains
             </h2>
             <p className="font-headline text-headline-md text-light-on-surface tabular-nums mt-1">
-              {isLiveData ? uniqueDomains : '6,418'}
+              {uniqueDomains}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {isLiveData ? 'Based on extracted complaint indicators' : '412 registered within last 14 days'}
+              Based on complaint indicators in the current view
             </p>
           </div>
           <div className="w-10 h-10 rounded bg-light-surface-container-low flex items-center justify-center text-light-primary shrink-0">
@@ -307,10 +311,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               Previously Reported Domains
             </h2>
             <p className="font-headline text-headline-md text-light-on-surface tabular-nums mt-1">
-              {isLiveData ? repeatedDomainCount : '1,284'}
+              {repeatedDomainCount}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {isLiveData ? 'Repeated in imported complaint records' : 'Linked to ≥ 2 NCRP complaints'}
+              Repeated in complaint records in the current view
             </p>
           </div>
           <div className="w-10 h-10 rounded bg-warning-container flex items-center justify-center text-on-warning-container shrink-0">
@@ -324,10 +328,20 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               Confirmed Blacklist Matches
             </h2>
             <p className="font-headline text-headline-md text-light-error tabular-nums mt-1">
-              {isLiveData ? 'Not checked' : '893'}
+              {isLiveData
+                ? 'Not checked'
+                : scopedComplaints.reduce(
+                    (total, complaint) =>
+                      total + complaint.blacklistChecks.filter((hit) => hit.matched).length,
+                    0
+                  )}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {isLiveData ? 'Blacklist lookup is not connected' : 'I4C, CERT-In &amp; RBI Mule Registry'}
+              {isLiveData
+                ? 'Blacklist lookup is not connected'
+                : isDemoData
+                ? 'Fictional demo checks'
+                : 'No saved complaint data'}
             </p>
           </div>
           <div className="w-10 h-10 rounded bg-light-error-container flex items-center justify-center text-light-on-error-container shrink-0">
@@ -338,7 +352,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
       {/* Main Workspace Split: Priority Queue Table (8 cols) + Recent Activity & Risk Breakdown (4 cols) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
-        {/* High-Risk Investigations Table */}
+        {/*         Complaint Queue Table */}
         <section className="xl:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden flex flex-col">
           <div className="px-gutter-md py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
             <div>
@@ -347,8 +361,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
                 {isLiveData
-                  ? 'Imported complaints; risk scores are not available from the current API.'
-                  : 'Sorted by weighted risk score and NCRP complaint velocity'}
+                  ? 'Saved complaints; risk scores are not available from the current API.'
+                  : isDemoData
+                  ? 'Fictional demo cases sorted by sample risk scores.'
+                  : 'Saved complaints appear here when available.'}
               </p>
             </div>
             <div className="flex items-center gap-gutter-xs">
@@ -364,11 +380,11 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                     : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
                 }`}
               >
-                All ({isLiveData ? scopedComplaints.length : isDefaultScope ? 142 : scopedComplaints.length})
+                All ({scopedComplaints.length})
               </button>
               <button
                 type="button"
-                disabled={isLiveData}
+                disabled={!isDemoData}
                 onClick={() => {
                   setQueueTab('awaiting');
                   setPage(1);
@@ -383,6 +399,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               </button>
               <button
                 type="button"
+                disabled={!isDemoData}
                 onClick={() => {
                   setQueueTab('blacklisted');
                   setPage(1);
@@ -395,7 +412,9 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                     : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
                 }`}
               >
-                {isLiveData ? 'Blacklist (not checked)' : `Blacklisted (${blacklistedTabCount})`}
+                {isLiveData
+                  ? 'Blacklist (not checked)'
+                  : `Blacklisted (${blacklistedTabCount})`}
               </button>
             </div>
           </div>
@@ -501,12 +520,8 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
 
           <div className="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
             <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              Showing {paginatedRows.length} of {isLiveData
-                ? tableRows.length
-                : isDefaultScope && queueTab === 'all'
-                ? 142
-                : tableRows.length}{' '}
-              {isLiveData ? 'complaints' : 'high-risk investigations'} (Page {safePage} of {totalPages})
+              Showing {paginatedRows.length} of {tableRows.length} complaints
+              (Page {safePage} of {totalPages})
             </span>
             <div className="flex items-center gap-gutter-xs">
               <button
@@ -546,7 +561,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 Recent Intelligence Activity
               </h2>
               <span className="font-label text-label-sm text-light-outline shrink-0">
-                Live Feed
+                {isDemoData ? 'Demo Feed' : 'Not connected'}
               </span>
             </header>
             <ul className="flex flex-col gap-gutter-md">
@@ -587,13 +602,21 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
                 Active Threat Categories
               </h2>
               <span className="font-label text-label-sm text-light-outline tabular-nums shrink-0">
-                {isLiveData ? 'Not classified' : '142 Cases'}
+                {isLiveData
+                  ? 'Not classified'
+                  : isDemoData
+                  ? `${scopedComplaints.length} demo cases`
+                  : 'No saved cases'}
               </span>
             </header>
             <div className="flex flex-col gap-gutter-sm">
               {isLiveData ? (
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   Threat categories are not classified by the current complaint API.
+                </p>
+              ) : threatBreakdown.length === 0 ? (
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  {isDemoData ? 'No sample categories are available.' : 'No saved complaint data.'}
                 </p>
               ) : threatBreakdown.map((item) => (
                 <button

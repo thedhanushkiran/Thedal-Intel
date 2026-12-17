@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { ANALYST_ROSTER, FRAUD_CATEGORIES } from '../data/cyberData';
 import {
   ComplaintInvestigation,
   JurisdictionUnit,
@@ -20,9 +19,13 @@ interface ComplaintsQueueScreenProps {
   onOpenDossier: (id: string) => void;
   onAssignAnalyst: (complaintIds: string[], analyst: string) => void;
   onOpenImportModal: () => void;
+  isDemoData: boolean;
+  analystOptions?: string[];
   initialTab?: QueueFilterTab;
   initialCategory?: string;
 }
+
+const EMPTY_ANALYST_OPTIONS: string[] = [];
 
 export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
   complaints,
@@ -34,17 +37,42 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
   onOpenDossier,
   onAssignAnalyst,
   onOpenImportModal,
+  isDemoData,
+  analystOptions = EMPTY_ANALYST_OPTIONS,
   initialTab = 'all',
   initialCategory = 'All Fraud Categories',
 }) => {
   const [activeTab, setActiveTab] = useState<QueueFilterTab>(initialTab);
   const [fraudCategory, setFraudCategory] = useState<string>(initialCategory);
   const [riskBand, setRiskBand] = useState<string>('All Risk Bands');
-  const [checkedIds, setCheckedIds] = useState<string[]>(['NCRP-2026-TN-084912']);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
-  const [bulkAnalyst, setBulkAnalyst] = useState(ANALYST_ROSTER[0]);
+  const [bulkAnalyst, setBulkAnalyst] = useState('');
   const pageSize = 6;
+  const hasBackendData = complaints.some((complaint) => complaint.backendRecord);
+
+  React.useEffect(() => {
+    setCheckedIds((previous) => previous.filter((id) => complaints.some((c) => c.id === id)));
+  }, [complaints]);
+
+  React.useEffect(() => {
+    if (analystOptions.length > 0 && !analystOptions.includes(bulkAnalyst)) {
+      setBulkAnalyst(analystOptions[0]);
+    } else if (analystOptions.length === 0 && bulkAnalyst) {
+      setBulkAnalyst('');
+    }
+    if (!isDemoData) setBulkModalOpen(false);
+  }, [analystOptions, bulkAnalyst, isDemoData]);
+
+  React.useEffect(() => {
+    if (!isDemoData) {
+      setActiveTab('all');
+      setFraudCategory('All Fraud Categories');
+      setRiskBand('All Risk Bands');
+      setPage(1);
+    }
+  }, [isDemoData]);
 
   // Sync external initialTab/initialCategory changes when navigated from Overview CTA
   React.useEffect(() => {
@@ -130,18 +158,25 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
     );
   };
 
-  const isDefaultScope =
-    jurisdiction === 'All Tamil Nadu Units' &&
-    timeframe === 'Last 24 Hours' &&
-    !searchQuery.trim() &&
-    fraudCategory === 'All Fraud Categories' &&
-    riskBand === 'All Risk Bands';
-
   const unassignedCount = complaints.filter((c) => c.assignedAnalyst === 'Unassigned').length;
   const awaitingCount = complaints.filter(
     (c) => c.verificationStatus === 'Awaiting Verification'
   ).length;
   const highRiskCount = complaints.filter((c) => c.riskScore >= 75).length;
+  const noticeCount = complaints.filter(
+    (c) => c.verificationStatus === 'Notice Issued' || c.verificationStatus === 'Takedown Requested'
+  ).length;
+  const recentIngestionCount = complaints.filter(
+    (c) => c.timeframeBucket === 'Last 24 Hours'
+  ).length;
+  const categories = Array.from(
+    new Set(
+      complaints
+        .map((complaint) => complaint.classification)
+        .filter((category) => category && category !== 'Unclassified')
+    )
+  );
+  const assignmentDisabled = !isDemoData;
 
   return (
     <>
@@ -152,7 +187,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
             NCRP Complaints &amp; Triage Queue
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            Ingested NCRP complaints enriched with automated domain, payment, and blacklist correlation.
+            Saved complaint records and indicators extracted during ingestion. Assessment and assignment data are not stored.
           </p>
         </div>
         <div className="flex items-center gap-gutter-sm">
@@ -166,10 +201,10 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
           </button>
           <button
             type="button"
-            disabled={checkedIds.length === 0}
+            disabled={assignmentDisabled || checkedIds.length === 0}
             onClick={() => setBulkModalOpen(true)}
             className={`inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors duration-state-change whitespace-nowrap shrink-0 ${
-              checkedIds.length === 0
+              assignmentDisabled || checkedIds.length === 0
                 ? 'bg-light-surface-dim text-light-outline cursor-not-allowed'
                 : 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
             }`}
@@ -194,10 +229,10 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
           </header>
           <div>
             <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
-              {(1428 + (complaints.length - 10)).toLocaleString('en-IN')}
+              {complaints.length.toLocaleString('en-IN')}
             </p>
             <p className="font-body text-body-sm text-success tabular-nums">
-              +{312 + (complaints.length - 10)} ingested today
+              {recentIngestionCount} ingested in the last 24 hours
             </p>
           </div>
         </article>
@@ -211,7 +246,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
           </header>
           <div>
             <p className="font-headline text-headline-lg text-light-error tabular-nums">
-              {142 + (highRiskCount - 9)}
+              {hasBackendData ? 'Not assessed' : highRiskCount}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
               Weighted score ≥ 75
@@ -228,7 +263,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
           </header>
           <div>
             <p className="font-headline text-headline-lg text-warning tabular-nums">
-              {18 + (awaitingCount - 4)}
+              {hasBackendData ? 'Not tracked' : awaitingCount}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
               Median wait: 22 mins
@@ -245,7 +280,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
           </header>
           <div>
             <p className="font-headline text-headline-lg text-light-on-surface tabular-nums">
-              39
+              {hasBackendData ? 'Not tracked' : noticeCount}
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
               Verified &amp; ready for issue
@@ -274,11 +309,12 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                 : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
             }`}
           >
-            All Complaints ({isDefaultScope ? '1,428' : filteredComplaints.length})
+            All Complaints ({filteredComplaints.length})
           </button>
           <button
             type="button"
             role="tab"
+            disabled={!isDemoData}
             aria-selected={activeTab === 'unassigned'}
             onClick={() => {
               setActiveTab('unassigned');
@@ -290,11 +326,12 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                 : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
             }`}
           >
-            Unassigned ({isDefaultScope ? 22 + unassignedCount : unassignedCount})
+            Unassigned ({hasBackendData ? 'not tracked' : unassignedCount})
           </button>
           <button
             type="button"
             role="tab"
+            disabled={!isDemoData}
             aria-selected={activeTab === 'awaiting'}
             onClick={() => {
               setActiveTab('awaiting');
@@ -306,11 +343,12 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                 : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
             }`}
           >
-            Awaiting Verification ({14 + awaitingCount})
+            Awaiting Verification ({hasBackendData ? 'not tracked' : awaitingCount})
           </button>
           <button
             type="button"
             role="tab"
+            disabled={!isDemoData}
             aria-selected={activeTab === 'high-risk'}
             onClick={() => {
               setActiveTab('high-risk');
@@ -322,7 +360,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                 : 'text-light-on-surface-variant hover:bg-light-surface-container-low'
             }`}
           >
-            High-Risk ({133 + highRiskCount})
+            High-Risk ({hasBackendData ? 'not assessed' : highRiskCount})
           </button>
         </div>
 
@@ -336,7 +374,8 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
             }}
             className="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1.5 font-body text-body-sm text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
           >
-            {FRAUD_CATEGORIES.map((cat) => (
+            <option value="All Fraud Categories">All Fraud Categories</option>
+            {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
               </option>
@@ -345,6 +384,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
           <select
             aria-label="Filter by risk band"
             value={riskBand}
+            disabled={hasBackendData}
             onChange={(e) => {
               setRiskBand(e.target.value);
               setPage(1);
@@ -421,7 +461,11 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                       colSpan={7}
                       className="px-gutter-md py-8 text-center font-body text-body-sm text-light-on-surface-variant"
                     >
-                      No NCRP complaints match the active filters.
+                      {hasBackendData && activeTab === 'awaiting'
+                        ? 'Verification status is not stored for these complaint records.'
+                        : hasBackendData && activeTab === 'high-risk'
+                        ? 'Risk scores are not available for these complaint records.'
+                        : 'No complaints match the active filters.'}
                     </td>
                   </tr>
                 ) : (
@@ -471,11 +515,13 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                           {item.amountFormatted}
                         </td>
                         <td
-                          className={`px-gutter-sm py-gutter-sm font-label text-label-lg tabular-nums whitespace-nowrap ${riskScoreColorClass(
-                            item.riskScore
-                          )}`}
+                          className={`px-gutter-sm py-gutter-sm font-label text-label-lg tabular-nums whitespace-nowrap ${
+                            item.backendRecord
+                              ? 'text-light-on-surface-variant'
+                              : riskScoreColorClass(item.riskScore)
+                          }`}
                         >
-                          {item.riskScore}%
+                          {item.backendRecord ? 'Not assessed' : `${item.riskScore}%`}
                         </td>
                         <td className="px-gutter-sm py-gutter-sm">
                           <StatusBadge status={item.verificationStatus} />
@@ -502,9 +548,8 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
 
           <div className="px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
             <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              Showing {visibleRows.length} of{' '}
-              {isDefaultScope && activeTab === 'all' ? '1,428' : filteredComplaints.length} active
-              complaints (Page {safePage} of {totalPages})
+              Showing {visibleRows.length} of {filteredComplaints.length} complaints
+              (Page {safePage} of {totalPages})
             </span>
             <div className="flex items-center gap-gutter-xs">
               <button
@@ -549,12 +594,14 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
               </div>
               <span
                 className={`px-gutter-sm py-0.5 rounded-sm font-label text-label-sm shrink-0 ${
-                  selectedComplaint.riskScore >= 75
+                  selectedComplaint.backendRecord
+                    ? 'bg-light-surface-container-low text-light-on-surface-variant'
+                    : selectedComplaint.riskScore >= 75
                     ? 'bg-light-error-container text-light-on-error-container'
                     : 'bg-success-container text-on-success-container'
                 }`}
               >
-                {selectedComplaint.riskScore}% Risk
+                {selectedComplaint.backendRecord ? 'Risk not assessed' : `${selectedComplaint.riskScore}% Risk`}
               </span>
             </header>
 
@@ -569,12 +616,15 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
               </dd>
               <dt className="text-light-on-surface-variant">Classification</dt>
               <dd className="font-body text-light-on-surface">
-                {selectedComplaint.classification} ({selectedComplaint.aiConfidence}% AI)
+                {selectedComplaint.classification} (
+                {selectedComplaint.backendRecord ? 'AI assessment unavailable' : `${selectedComplaint.aiConfidence}% AI`})
               </dd>
               <dt className="text-light-on-surface-variant">Blacklist Hits</dt>
               <dd
                 className={`font-label ${
-                  selectedComplaint.blacklistHitsSummary === 'No Blacklist Matches'
+                  selectedComplaint.backendRecord
+                    ? 'text-light-on-surface-variant'
+                    : selectedComplaint.blacklistHitsSummary === 'No Blacklist Matches'
                     ? 'text-success'
                     : 'text-light-error'
                 }`}
@@ -606,10 +656,11 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                 <select
                   value={selectedComplaint.assignedAnalyst}
                   onChange={(e) => onAssignAnalyst([selectedComplaint.id], e.target.value)}
+                  disabled={assignmentDisabled || analystOptions.length === 0}
                   className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 >
                   <option value="Unassigned">Unassigned</option>
-                  {ANALYST_ROSTER.map((analyst) => (
+                  {analystOptions.map((analyst) => (
                     <option key={analyst} value={analyst}>
                       {analyst}
                     </option>
@@ -631,7 +682,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
       </div>
 
       {/* Bulk Assign Analyst Modal */}
-      {bulkModalOpen && (
+      {bulkModalOpen && isDemoData && (
         <div
           className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
           role="dialog"
@@ -671,7 +722,7 @@ export const ComplaintsQueueScreen: React.FC<ComplaintsQueueScreenProps> = ({
                 onChange={(e) => setBulkAnalyst(e.target.value)}
                 className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-2 font-body text-body-sm text-light-on-surface"
               >
-                {ANALYST_ROSTER.map((analyst) => (
+                {analystOptions.map((analyst) => (
                   <option key={analyst} value={analyst}>
                     {analyst}
                   </option>
