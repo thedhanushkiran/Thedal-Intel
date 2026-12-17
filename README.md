@@ -33,6 +33,14 @@ npm run dev
 
 Open <http://localhost:3000>. Vite proxies `/api` requests to `http://127.0.0.1:8000`; set `API_PROXY_TARGET` to override the backend URL.
 
+After installing the backend and frontend dependencies once, start or reuse both local services from the project root with:
+
+```powershell
+.\start-local.ps1
+```
+
+The script checks backend and frontend readiness, reuses services already responding on the expected ports, opens the dashboard, and reports port conflicts instead of starting duplicate processes.
+
 The first administrator is created through the interactive command above. It only works while the configured database has no users. Administrators can create analyst and administrator accounts in the dashboard's **Settings → User accounts** section; public sign-up is disabled. User passwords are stored as salted scrypt hashes. Set `SESSION_SECRET` to a stable, private value before deployment; when serving over HTTPS, also set `SESSION_COOKIE_SECURE=true`.
 
 The complaints, indicators, and intelligence APIs require an authenticated account. `/health` remains available for health checks.
